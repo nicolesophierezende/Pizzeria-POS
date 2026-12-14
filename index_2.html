@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#820409">
+<title>Pizzeria POS</title>
+<style>
+:root{
+  --red:#820409; --green:#048224; --choc:#421315; --forest:#164B24; --cream:#FFF9F9;
+  --yellow:#E0A100;
+  --bg:#FFF9F9; --surface:#FFFFFF; --surface2:#F7EDED; --text:#421315; --muted:#80605F;
+  --border:#EBD8D8; --accent:#820409; --accent-text:#FFF9F9; --shadow:0 2px 10px rgba(66,19,21,.08);
+  --st-free:#048224; --st-res:#E0A100; --st-occ:#820409;
+  --radius:14px;
+}
+html[data-theme="dark"]{
+  --bg:#1A0A0B; --surface:#2A1113; --surface2:#421315; --text:#FFF9F9; --muted:#C9AEB0;
+  --border:#5A2A2D; --accent:#B3121A; --shadow:0 2px 12px rgba(0,0,0,.4);
+  --st-free:#0BA332; --st-res:#E8B10F; --st-occ:#C21A22;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;font-size:15px}
+html.theme-anim body,html.theme-anim .card,html.theme-anim .modal-box,html.theme-anim header,html.theme-anim nav,html.theme-anim .btn,html.theme-anim .tcard,html.theme-anim input,html.theme-anim select,html.theme-anim textarea{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+button,input,select,textarea,label,.oline,.qitem{touch-action:manipulation}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(4,130,36,.2)}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:50;background:var(--choc);color:var(--cream);padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  border-bottom:4px solid;border-image:linear-gradient(90deg,var(--green) 0 33%,var(--cream) 33% 66%,var(--red) 66%) 1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:.3px}
+.brand .logo{width:36px;height:36px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:1.2rem;border:2px solid var(--cream)}
+.badge-wifi{display:inline-flex;align-items:center;gap:7px;background:var(--forest);color:var(--cream);border:1px solid rgba(255,249,249,.35);padding:5px 11px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.badge-wifi .dot{position:relative;width:8px;height:8px;border-radius:50%;background:#3BE36B}
+.badge-wifi .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(59,227,107,.7);animation:pulse 2s infinite;will-change:transform,opacity}
+@keyframes pulse{0%{transform:scale(1);opacity:1}70%{transform:scale(3);opacity:0}100%{transform:scale(3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.badge-wifi .dot::after{animation:none}}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.waiter-pick{display:flex;align-items:center;gap:6px;font-size:.85rem}
+.waiter-pick select{width:auto;max-width:150px;padding:7px 10px;background:rgba(255,249,249,.1);color:var(--cream);border-color:rgba(255,249,249,.35)}
+.waiter-pick select option{color:#421315;background:#fff}
+.clock{font-variant-numeric:tabular-nums;font-size:.85rem;opacity:.85}
+/* theme switch */
+.switch{position:relative;width:62px;height:32px;border-radius:999px;background:rgba(255,249,249,.15);border:1px solid rgba(255,249,249,.4);padding:0}
+.switch .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--cream);display:grid;place-items:center;font-size:.8rem;transition:transform .35s cubic-bezier(.5,1.6,.4,1),background .35s}
+html[data-theme="dark"] .switch .knob{transform:translateX(30px);background:#E8B10F}
+
+/* NAV */
+nav{display:flex;gap:6px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;position:sticky;top:var(--hdrH,58px);z-index:40}
+nav button{border:none;background:transparent;color:var(--muted);padding:10px 16px;border-radius:999px;font-weight:700;white-space:nowrap}
+nav button.active{background:var(--red);color:var(--cream)}
+nav button .cnt{background:var(--green);color:#fff;border-radius:999px;padding:1px 7px;font-size:.75rem;margin-left:4px}
+
+main{padding:14px;max-width:1400px;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+h2{margin:0 0 10px;font-size:1.15rem}
+h3{margin:0 0 8px;font-size:1rem}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.btn{border:none;border-radius:11px;padding:11px 16px;font-weight:700;background:var(--surface2);color:var(--text);min-height:44px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--red);color:var(--cream)}
+.btn.go{background:var(--green);color:#fff}
+.btn.forest{background:var(--forest);color:var(--cream)}
+.btn.warn{background:var(--yellow);color:#2a1a00}
+.btn.ghost{background:transparent;border:1.5px solid var(--border)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:7px 11px;min-height:34px;font-size:.85rem}
+
+/* TABLES */
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:.88rem;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tcard{position:relative;border-radius:var(--radius);padding:12px;background:var(--surface);border:2px solid var(--border);box-shadow:var(--shadow);text-align:left;color:var(--text);min-height:128px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--sc)}
+.tcard.free{--sc:var(--st-free);border-color:color-mix(in srgb,var(--st-free) 45%,var(--border))}
+.tcard.reserved{--sc:var(--st-res);border-color:color-mix(in srgb,var(--st-res) 60%,var(--border));background:color-mix(in srgb,var(--st-res) 10%,var(--surface))}
+.tcard.occupied{--sc:var(--st-occ);border-color:var(--st-occ);background:color-mix(in srgb,var(--st-occ) 9%,var(--surface))}
+.tcard .tno{font-size:1.35rem;font-weight:900;padding-left:6px}
+.tcard .tseats{font-size:.82rem;color:var(--muted);padding-left:6px}
+.tcard .tstat{display:inline-block;align-self:flex-start;margin-left:6px;font-size:.72rem;font-weight:800;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--sc);color:#fff}
+.tcard.reserved .tstat{color:#2a1a00}
+.tcard .twaiter{margin-left:6px;font-weight:800;font-size:.9rem}
+.tcard .tinfo{margin-left:6px;font-size:.78rem;color:var(--muted)}
+.tcard .tflag{position:absolute;top:8px;right:8px;font-size:.72rem;background:var(--forest);color:var(--cream);padding:3px 7px;border-radius:8px;font-weight:700}
+.stats-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat-pill{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 14px;font-weight:700}
+
+/* ORDER */
+.order-layout{display:grid;grid-template-columns:1fr 400px;gap:14px;align-items:start}
+.order-layout>*,.cassa-layout>*{min-width:0}
+body{overflow-x:hidden}
+.order-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.plu-wrap{position:relative;flex:1;min-width:220px}
+.plu-wrap input{font-size:1.25rem;font-weight:800;letter-spacing:2px;padding:12px 14px 12px 48px;border-width:2px;border-color:var(--green)}
+.plu-wrap .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:900;color:var(--green);font-size:.8rem}
+.plu-hint{font-size:.8rem;color:var(--muted);min-height:1.2em;margin-top:4px}
+.plu-hint b{color:var(--green)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.cats button{border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 15px;font-weight:700;white-space:nowrap}
+.cats button.active{background:var(--forest);border-color:var(--forest);color:var(--cream)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mitem{border:1.5px solid var(--border);background:var(--surface);border-radius:12px;padding:10px;text-align:left;color:var(--text);display:flex;flex-direction:column;gap:4px;min-height:92px;box-shadow:var(--shadow)}
+.mitem:active{transform:scale(.97);background:var(--surface2)}
+.mitem .code{font-size:.75rem;font-weight:900;color:var(--cream);background:var(--red);align-self:flex-start;padding:2px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.mitem .nm{font-weight:700;line-height:1.2}
+.mitem .pr{margin-top:auto;font-weight:800;color:var(--green)}
+html[data-theme="dark"] .mitem .pr{color:#3BD066}
+.route-tag{font-size:.68rem;font-weight:800;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:var(--surface2);color:var(--muted)}
+.summary{position:sticky;top:120px}
+.sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px dashed var(--border);padding-bottom:10px;margin-bottom:8px}
+.sum-head .big{font-size:1.4rem;font-weight:900}
+.olist{max-height:52vh;overflow:auto;margin:0 -6px}
+.oline{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:9px 6px;border-radius:10px;cursor:pointer;align-items:start}
+.oline:hover{background:var(--surface2)}
+.oline .q{font-weight:900;background:var(--surface2);border-radius:8px;text-align:center;padding:3px 0}
+.oline .n{font-weight:700}
+.oline .mods{font-size:.8rem;color:var(--muted)}
+.oline .mods .sur{color:var(--green);font-weight:700}
+html[data-theme="dark"] .oline .mods .sur{color:#3BD066}
+.oline .p{font-weight:800;text-align:right}
+.oline.sent{opacity:.7}
+.oline .sent-tag{font-size:.68rem;font-weight:800;background:var(--forest);color:var(--cream);padding:1px 6px;border-radius:6px;margin-left:4px}
+.oline .new-tag{font-size:.68rem;font-weight:800;background:var(--yellow);color:#2a1a00;padding:1px 6px;border-radius:6px;margin-left:4px}
+.totals{border-top:2px solid var(--border);margin-top:8px;padding-top:10px}
+.totals .tot{display:flex;justify-content:space-between;font-size:1.3rem;font-weight:900}
+.empty{padding:26px 10px;text-align:center;color:var(--muted)}
+.mobile-bar{display:none}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(26,6,8,.55);display:none;align-items:flex-end;justify-content:center;z-index:100;padding:0}
+.modal.open{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--surface);color:var(--text);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px;animation:up .25s ease}
+@media(min-width:700px){.modal{align-items:center}.modal-box{border-radius:20px}}
+.modal-box.wide{max-width:980px}
+@keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.mhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mhead h2{margin:0}
+.xbtn{margin-left:auto;border:none;background:var(--surface2);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:1.1rem}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:48px;height:48px;border-radius:12px;border:none;background:var(--surface2);color:var(--text);font-size:1.4rem;font-weight:900}
+.qty span{min-width:40px;text-align:center;font-size:1.4rem;font-weight:900}
+.opt{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--green)}
+.opt .sur{margin-left:auto;font-weight:800;color:var(--green)}
+.opt.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--surface))}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 10px}
+.chip{border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 13px;font-weight:600;font-size:.88rem}
+.chip.on{background:var(--red);border-color:var(--red);color:var(--cream)}
+.lbl{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:12px 0 6px}
+.action-list{display:grid;gap:8px}
+
+/* TICKETS */
+.tickets{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.ticket{background:#fff;color:#111;width:280px;padding:14px 14px 18px;font-family:"Courier New",ui-monospace,monospace;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.25);position:relative;
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 0/14px 100% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%}
+.ticket .tt{text-align:center;font-weight:900;font-size:16px;border-bottom:2px dashed #111;padding-bottom:6px;margin-bottom:6px}
+.ticket .route{display:block;text-align:center;color:#fff;font-weight:900;padding:4px;margin:-14px -14px 10px;letter-spacing:2px}
+.ticket .r-bar{background:#164B24}.ticket .r-kitchen{background:#820409}.ticket .r-pizzeria{background:#421315}
+.ticket .tl{display:flex;justify-content:space-between}
+.ticket .ti{margin:6px 0;border-bottom:1px dotted #999;padding-bottom:4px}
+.ticket .ti b{font-size:14px}
+.ticket .tm{padding-left:22px;font-size:12px}
+.ticket .tf{border-top:2px dashed #111;margin-top:8px;padding-top:6px;text-align:center;font-size:11px}
+
+/* CASSA */
+.cassa-layout{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+.qitem{display:flex;align-items:center;gap:10px;padding:11px;border-radius:12px;border:1.5px solid var(--border);margin-bottom:8px;cursor:pointer;background:var(--surface)}
+.qitem.sel{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--surface))}
+.qitem .tn{font-weight:900;font-size:1.05rem}
+.qitem .pref{font-size:.72rem;font-weight:800;background:var(--forest);color:var(--cream);padding:2px 7px;border-radius:6px}
+.paytabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.paytabs button{border:2px solid var(--border);background:var(--surface);color:var(--text);border-radius:14px;padding:14px 6px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px}
+.paytabs button .pi{font-size:1.5rem}
+.paytabs button.active{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--surface))}
+.bigtotal{font-size:2.2rem;font-weight:900;text-align:center;padding:10px;border-radius:14px;background:var(--choc);color:var(--cream)}
+.quick-cash{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.change-box{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--green) 12%,var(--surface));border:2px solid var(--green);margin-top:10px}
+.change-box.neg{background:color-mix(in srgb,var(--red) 10%,var(--surface));border-color:var(--red)}
+.change-box .cv{font-size:1.8rem;font-weight:900}
+.denoms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.denom{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-weight:700;font-size:.85rem}
+.denom.note{border-color:var(--forest)}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:14px;background:#fff;color:#111;border:2px solid #FA4D4D}
+.qrbox .sp{font-weight:900;color:#E9433B;font-size:1.2rem;letter-spacing:.5px}
+.qrbox canvas,.qrbox img{width:200px;height:200px;image-rendering:pixelated}
+.demo-ov{font-size:.75rem;background:#FFF3CD;color:#5c4400;padding:6px 10px;border-radius:8px;text-align:center}
+.alloc{border:2px solid var(--border);border-radius:14px;padding:12px;margin:10px 0;background:var(--surface2)}
+.alloc-row{display:grid;grid-template-columns:1fr auto 92px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--border)}
+.alloc-row:last-of-type{border-bottom:none}
+.alloc-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alloc-row .am{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.alloc-row .qty button{width:40px;height:40px;font-size:1.2rem}
+.alloc-row .qty span{font-size:1.15rem;min-width:28px}
+.alloc-st{font-size:.85rem;font-weight:700;margin-top:6px}
+.alloc-st.ok{color:var(--green)}.alloc-st.bad{color:var(--st-occ)}
+html[data-theme="dark"] .alloc-st.ok{color:#3BD066}
+.paytabs button .pc{font-size:.72rem;background:var(--green);color:#fff;border-radius:999px;padding:1px 8px}
+.shares{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.shares span{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font-weight:700;font-size:.88rem}
+.pos-term{border-radius:14px;padding:16px;background:#1d1d1f;color:#e9ffe9;font-family:"Courier New",monospace;text-align:center}
+.pos-term .scr{background:#0d2a12;border-radius:8px;padding:14px;font-size:1.4rem;font-weight:900;margin:8px 0;color:#7CFF95}
+.alert{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--yellow) 22%,var(--surface));border:1.5px solid var(--yellow);font-size:.88rem;margin:8px 0}
+.bill-lines{font-size:.92rem}
+.bill-lines .bl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted var(--border)}
+.bill-lines .bl small{display:block;color:var(--muted)}
+
+/* SUMMARY */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{border-radius:var(--radius);padding:16px;color:var(--cream)}
+.kpi .kl{font-size:.8rem;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.5px}
+.kpi .kv{font-size:1.7rem;font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums}
+.k1{background:var(--red)}.k2{background:var(--forest)}.k3{background:var(--choc)}.k4{background:var(--green)}
+html[data-theme="dark"] .k3{background:#5a2226}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.bar-row{margin:9px 0}
+.bar-row .bh{display:flex;justify-content:space-between;font-size:.88rem;font-weight:700;margin-bottom:4px}
+.bar-track{height:12px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:var(--green);transition:width .6s ease}
+table.tx{width:100%;border-collapse:collapse;font-size:.86rem}
+table.tx th,table.tx td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}
+table.tx th{color:var(--muted);font-size:.75rem;text-transform:uppercase}
+table.tx td.r,table.tx th.r{text-align:right}
+.tx-wrap{overflow-x:auto}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--choc);color:var(--cream);padding:12px 18px;border-radius:12px;font-weight:700;z-index:200;transition:transform .3s;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red)}
+.toast.ok{background:var(--forest)}
+
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%}
+  #printArea .ticket{box-shadow:none;page-break-after:always;-webkit-mask:none;mask:none;width:72mm}
+}
+
+@media(max-width:960px){
+  .order-layout,.cassa-layout{grid-template-columns:1fr}
+  .summary{position:static}
+  .olist{max-height:none}
+  .mobile-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--choc);color:var(--cream);padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:10px;align-items:center;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+  .mobile-bar .mt{font-weight:900;font-size:1.1rem}
+  body.has-mbar main{padding-bottom:90px}
+}
+@media(max-width:600px){
+  header{padding:8px 10px;gap:8px}
+  .brand span.full{display:none}
+  .clock{display:none}
+  .tgrid{grid-template-columns:repeat(2,1fr);gap:9px}
+  .mgrid{grid-template-columns:repeat(2,1fr);gap:8px}
+  main{padding:10px}
+  .bigtotal{font-size:1.8rem}
+}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="brand"><div class="logo">🍕</div><span>Pizzeria <span class="full">POS</span></span></div>
+  <span class="badge-wifi" id="wifiBadge"><span class="dot"></span><span id="wifiTxt"></span></span>
+  <div class="hdr-right">
+    <div class="waiter-pick">🌐
+      <select id="langSel" aria-label="Language">
+        <option value="it">🇮🇹 IT</option>
+        <option value="en">🇬🇧 EN</option>
+        <option value="pt">🇧🇷 PT</option>
+      </select>
+    </div>
+    <div class="waiter-pick">👤
+      <select id="waiterSel"></select>
+    </div>
+    <span class="clock" id="clock"></span>
+    <button class="switch" id="themeBtn" aria-label="Light / Dark mode" title="Light / Dark mode"><span class="knob" id="themeKnob">☀️</span></button>
+  </div>
+</header>
+
+<nav id="nav">
+  <button data-view="tables"></button>
+  <button data-view="order"></button>
+  <button data-view="cassa"></button>
+  <button data-view="summary"></button>
+</nav>
+
+<main id="main"></main>
+
+<div class="mobile-bar" id="mbar"></div>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+/* ===================== I18N ===================== */
+const I18N = {
+ it:{
+  locale:'it-IT', wifi:'Local Wi-Fi Mode (Offline)', wifiTip:"L'app funziona sulla rete Wi-Fi locale del ristorante, senza Internet", waiterAria:'Cameriere',
+  whoAreYou:'— Chi sei? —', addWaiterOpt:'+ Aggiungi cameriere…', hello:'Ciao {n} 👋',
+  'nav.tables':'🪑 Tavoli','nav.order':'📝 Ordine','nav.cassa':'💶 Cassa','nav.summary':'📊 Chiusura Giornata',
+  addWaiterTitle:'Aggiungi cameriere', waiterNamePh:'Nome (es. Francesca)', addSelect:'Aggiungi e seleziona',
+  whoWorking:'Chi sta lavorando?', whoWorkingSub:'Seleziona la tua identità per aprire o modificare un tavolo.', newWaiter:'+ Nuovo cameriere',
+  cancel:'Annulla', close:'Chiudi', print:'🖨 Stampa',
+  'st.free':'Libero','st.reserved':'Prenotato','st.occupied':'Occupato',
+  hallTitle:'Sala – Tavoli T-01 / T-20', 's.free':'Liberi: {n}','s.res':'Prenotati: {n}','s.occ':'Occupati: {n}','s.seats':'Posti in uso: {n}','s.open':'Aperto in sala: {v}',
+  seats:'{n} posti', nItems:'{n} art.', reservation:'Prenotazione', table:'Tavolo',
+  openTabAs:'▶ Apri conto come {n}', openTab:'▶ Apri conto', markReserved:'📌 Segna come Prenotato',
+  guestArrived:'▶ Cliente arrivato – Apri conto', editRes:'✎ Modifica prenotazione', cancelRes:'✕ Annulla prenotazione',
+  openedBy:'👤 Aperto da <b>{w}</b> alle {t} ({m} min)', goOrder:'📝 Apri ordine / Aggiungi', goCassa:'💶 Vai alla Cassa / Conto',
+  takeOver:'🔁 Prendi in carico ({n})', selectWaiter:'seleziona cameriere', freeEmpty:'✕ Libera tavolo (vuoto)',
+  tOpenedBy:'{t} aperto da {w}', tFreed:'{t} ora libero', tTaken:'{t} ora gestito da {w}',
+  reserveT:'Prenota {t}', name:'Nome', time:'Orario', resNamePh:'es. Rossi x4', saveRes:'📌 Salva prenotazione', tReserved:'{t} prenotato',
+  selectTable:'Seleziona un tavolo', selectTableSub:'Apri un tavolo dalla sala oppure scegli un conto aperto:', noOcc:'Nessun tavolo occupato.', goHall:'🪑 Vai alla sala',
+  pluPh:'Codice + Invio (es. 301, 2x101)', pluHint:'Digita il codice e premi Invio · usa <b>2x301</b> per quantità', pluNF:'Codice non trovato', pluInvalid:'Codice PLU non valido: {v}',
+  routing:'Instradamento:', 'route.bar':'BAR','route.kitchen':'CUCINA / RISTORANTE','route.pizzeria':'PIZZERIA / FORNO',
+  'cat.bibite':'Bibite','cat.antipasto':'Antipasto','cat.principale':'Portata Principale','cat.pizzeria':'Pizzeria','cat.dolci':'Dolci',
+  hall:'⇦ Sala', openedAt:'Aperto {t} · {m} min', sent:'INVIATO', new:'NUOVO', each:'cad.',
+  emptyOrder:'Nessun articolo.<br>Tocca un piatto o digita un codice PLU.', total:'Totale', toSend:'{n} da inviare',
+  sendBtn:'🖨 Invia a Cucina/Bar ({n})', billBtn:'💶 Conto / Cassa', viewOrder:'Vedi ordine', send:'🖨 Invia',
+  gf:'Senza Glutine', cheese:'Extra Formaggio', noteLbl:'NOTA',
+  alreadySent:'#{c} · già inviato alla postazione <b>{r}</b>. Le modifiche vanno comunicate a voce o con un nuovo articolo.',
+  addAnother:'＋ Aggiungi un altro', voidItem:'🗑 Storna articolo', voidTitle:'Storna articolo', voidMsg:'Rimuovere {q}× {n} già inviato? Ricorda di avvisare la postazione.', voidOk:'Storna', voided:'Articolo stornato',
+  surcharges:'Supplementi', gfPizza:' – impasto senza glutine', noSurDrinks:'Nessun supplemento per le bibite.', quickNotes:'Note rapide',
+  otherNotePh:'Altra nota (es. allergia, cottura media…)', remove:'🗑 Rimuovi', save:'✔ Salva', removed:'Articolo rimosso', saved:'Modifiche salvate',
+  'note.noOnions':'Senza cipolla','note.wellDone':'Ben cotto','note.noGarlic':'Senza aglio','note.spicy':'Piccante','note.lactoseFree':'Senza lattosio','note.sauceSide':'Salsa a parte','note.slices':'Tagliata a spicchi','note.noBasil':'Senza basilico','note.kids':'Porzione bimbo','note.first':'Servire subito',
+  'note.noIce':'Senza ghiaccio','note.extraIce':'Extra ghiaccio','note.lemon':'Con limone','note.cold':'Ben fredda','note.glass':'Bicchiere a parte','note.roomTemp':'Temperatura ambiente',
+  ticket:'COMANDA', waiter:'Cameriere', covers:'cop.', articles:'Articoli', nothingToSend:'Niente da inviare',
+  ticketsTitle:'🖨 Comande inviate – Anteprima stampa', ticketsRouted:'Comande instradate ({n}):',
+  openTabs:'Conti aperti', prepared:'✔ Pagamenti preparati: {n} · contanti attesi {v}', noOpenTabs:'Nessun conto aperto.', selectTab:'Seleziona un conto aperto per preparare il pagamento.',
+  received:'Importo ricevuto', perPerson:'(per persona)', exact:'Esatto', changeToPrep:'Resto da preparare', noChange:'Nessun resto', missing:'Mancano',
+  enterAmount:"Inserisci l'importo per calcolare il resto e i tagli da preparare.",
+  demoQR:'⚠ QR dimostrativo – carica il QR del tuo negozio Satispay qui sotto', scanSatispay:"Tavolo {t} · inquadra con l'app Satispay",
+  uploadQR:'📷 Carica QR negozio', changeQR:'📷 Cambia QR negozio', removeQR:'Rimuovi QR', qrSaved:'QR Satispay salvato',
+  routeTerm:'Instrada al terminale', terms:['POS 1 – Cassa','POS 2 – Mobile Sala'], posReady:'✔ IMPORTO PRE-IMPOSTATO – AVVICINARE CARTA', posWait:'IN ATTESA DI INSTRADAMENTO',
+  posHelp:"Digita l'importo sul terminale indicato. Il flag resta visibile sul tavolo finché il pagamento non è confermato.",
+  billT:'Conto {t}', preBill:'🧾 Preconto', orderBtn:'📝 Ordine', unsentWarn:'⚠ {n} articoli non ancora inviati in cucina/bar.', emptyBill:'Conto vuoto',
+  persons:'{n} persone × {v}', split:'Dividi conto:', preparePay:'📌 Prepara pagamento', payClose:'✔ Incassa e chiudi tavolo', payPrepared:'{t}: pagamento {m} preparato',
+  insufficient:'Importo ricevuto insufficiente', unsentTitle:'Articoli non inviati', unsentMsg:'Ci sono articoli non inviati alle postazioni. Incassare comunque {v}?', collect:'Incassa',
+  confirmPay:'Conferma incasso', confirmPayMsg:'Incassare <b>{v}</b> con <b>{m}</b>{x} e liberare {t}?', confirm:'✔ Conferma', paidClosed:'✔ {t} incassato e liberato',
+  'pay.cash':'Contanti','pay.satispay':'Satispay','pay.card':'Carta / POS', 'pay.mixed':'Misto', allocTitle:'Come pagano le {n} persone?', perHead:'Quota a persona: {v}', unassigned:'⚠ {n} persone ancora senza metodo di pagamento', allAssigned:'✔ Tutte le quote sono assegnate', allocErr:'Assegna un metodo di pagamento a ogni persona', cashGroupTotal:'(totale contanti: {v})', noneForMethod:'Nessuno paga con questo metodo. Usa ＋ sopra per assegnare delle persone.', satispayEach:'Ogni persona inquadra e paga la sua quota:', cardEach:'Importi da digitare sul terminale, uno per carta:', person:'Persona {n}', confirmMixedMsg:'Incassare <b>{v}</b> diviso in {n} quote e liberare {t}?', splitSummary:'Riepilogo pagamento diviso', ppl:'{n} pers.', tapHint:'Tocca ＋ su un metodo: se tutte le quote sono assegnate, ne sposta una dagli altri.',
+  precontoT:'PRECONTO', nonFiscal:'Documento non fiscale – Grazie!', nonFiscalShort:'Documento non fiscale',
+  summaryTitle:'📊 Chiusura Giornata', since:'dal {d}', exportCsv:'⬇ Esporta CSV', zrep:'🖨 Report Z', closeDay:'↺ Chiudi giornata',
+  'k.total':'Incasso totale','k.closed':'Conti chiusi','k.avg':'Scontrino medio','k.open':'Ancora aperto in sala',
+  byMethod:'Pagamenti per metodo', cashDrawer:'Contanti attesi nel cassetto: <b>{v}</b>', byCat:'Incasso per categoria', byWaiter:'Per cameriere', noData:'Nessun dato',
+  topSellers:'Più venduti', transactions:'Transazioni', thTime:'Ora', thMethod:'Metodo', terminal:'Terminale', splitCol:'Diviso', noTx:'Nessuna transazione oggi.',
+  zTitle:'CHIUSURA GIORNATA', zRoute:'REPORT Z', tabs:'Conti',
+  resetMsg:'Azzerare le statistiche ({n} transazioni, {v})?', resetOpenWarn:'<br><b>Attenzione:</b> {n} tavoli sono ancora aperti e resteranno aperti.', resetCsv:'<br>Esporta il CSV prima di procedere.',
+  resetOk:'↺ Azzera', newDay:'Nuova giornata avviata', csvDone:'CSV esportato', csvFile:'chiusura'
+ },
+ en:{
+  locale:'en-GB', wifi:'Local Wi-Fi Mode (Offline)', wifiTip:"The app runs on the restaurant's local Wi-Fi network, without Internet", waiterAria:'Waiter',
+  whoAreYou:'— Who are you? —', addWaiterOpt:'+ Add waiter…', hello:'Hi {n} 👋',
+  'nav.tables':'🪑 Tables','nav.order':'📝 Order','nav.cassa':'💶 Cashier','nav.summary':'📊 End of Day',
+  addWaiterTitle:'Add waiter', waiterNamePh:'Name (e.g. Francesca)', addSelect:'Add & select',
+  whoWorking:'Who is working?', whoWorkingSub:'Select your name to open or edit a table.', newWaiter:'+ New waiter',
+  cancel:'Cancel', close:'Close', print:'🖨 Print',
+  'st.free':'Free','st.reserved':'Reserved','st.occupied':'Occupied',
+  hallTitle:'Dining room – Tables T-01 / T-20', 's.free':'Free: {n}','s.res':'Reserved: {n}','s.occ':'Occupied: {n}','s.seats':'Seats in use: {n}','s.open':'Open in room: {v}',
+  seats:'{n} seats', nItems:'{n} items', reservation:'Reservation', table:'Table',
+  openTabAs:'▶ Open tab as {n}', openTab:'▶ Open tab', markReserved:'📌 Mark as Reserved',
+  guestArrived:'▶ Guests arrived – Open tab', editRes:'✎ Edit reservation', cancelRes:'✕ Cancel reservation',
+  openedBy:'👤 Opened by <b>{w}</b> at {t} ({m} min)', goOrder:'📝 Open order / Add items', goCassa:'💶 Go to Cashier / Bill',
+  takeOver:'🔁 Take over ({n})', selectWaiter:'select waiter', freeEmpty:'✕ Free table (empty)',
+  tOpenedBy:'{t} opened by {w}', tFreed:'{t} is now free', tTaken:'{t} now handled by {w}',
+  reserveT:'Reserve {t}', name:'Name', time:'Time', resNamePh:'e.g. Smith x4', saveRes:'📌 Save reservation', tReserved:'{t} reserved',
+  selectTable:'Select a table', selectTableSub:'Open a table from the dining room or pick an open tab:', noOcc:'No occupied tables.', goHall:'🪑 Go to tables',
+  pluPh:'Code + Enter (e.g. 301, 2x101)', pluHint:'Type the code and press Enter · use <b>2x301</b> for quantity', pluNF:'Code not found', pluInvalid:'Invalid PLU code: {v}',
+  routing:'Routing:', 'route.bar':'BAR','route.kitchen':'KITCHEN / RESTAURANT','route.pizzeria':'PIZZERIA / OVEN',
+  'cat.bibite':'Drinks','cat.antipasto':'Starters','cat.principale':'Main Course','cat.pizzeria':'Pizzeria','cat.dolci':'Desserts',
+  hall:'⇦ Tables', openedAt:'Opened {t} · {m} min', sent:'SENT', new:'NEW', each:'each',
+  emptyOrder:'No items yet.<br>Tap a dish or type a PLU code.', total:'Total', toSend:'{n} to send',
+  sendBtn:'🖨 Send to Kitchen/Bar ({n})', billBtn:'💶 Bill / Cashier', viewOrder:'View order', send:'🖨 Send',
+  gf:'Gluten-Free', cheese:'Extra Cheese', noteLbl:'NOTE',
+  alreadySent:'#{c} · already sent to <b>{r}</b>. Communicate changes verbally or add a new item.',
+  addAnother:'＋ Add another', voidItem:'🗑 Void item', voidTitle:'Void item', voidMsg:'Remove {q}× {n} that was already sent? Remember to tell the station.', voidOk:'Void', voided:'Item voided',
+  surcharges:'Surcharges', gfPizza:' – gluten-free dough', noSurDrinks:'No surcharges for drinks.', quickNotes:'Quick notes',
+  otherNotePh:'Other note (e.g. allergy, medium rare…)', remove:'🗑 Remove', save:'✔ Save', removed:'Item removed', saved:'Changes saved',
+  'note.noOnions':'No Onions','note.wellDone':'Well Done','note.noGarlic':'No Garlic','note.spicy':'Spicy','note.lactoseFree':'Lactose-Free','note.sauceSide':'Sauce on side','note.slices':'Cut in slices','note.noBasil':'No Basil','note.kids':'Kids portion','note.first':'Serve first',
+  'note.noIce':'No Ice','note.extraIce':'Extra Ice','note.lemon':'With Lemon','note.cold':'Extra Cold','note.glass':'Glass on the side','note.roomTemp':'Room temperature',
+  ticket:'ORDER TICKET', waiter:'Waiter', covers:'cov.', articles:'Items', nothingToSend:'Nothing to send',
+  ticketsTitle:'🖨 Tickets sent – Print preview', ticketsRouted:'Tickets routed ({n}):',
+  openTabs:'Open tabs', prepared:'✔ Prepared payments: {n} · expected cash {v}', noOpenTabs:'No open tabs.', selectTab:'Select an open tab to prepare the payment.',
+  received:'Amount received', perPerson:'(per person)', exact:'Exact', changeToPrep:'Change to prepare', noChange:'No change', missing:'Still missing',
+  enterAmount:'Enter the amount to calculate the change and the notes/coins to prepare.',
+  demoQR:'⚠ Demo QR – upload your Satispay shop QR below', scanSatispay:'Table {t} · scan with the Satispay app',
+  uploadQR:'📷 Upload shop QR', changeQR:'📷 Change shop QR', removeQR:'Remove QR', qrSaved:'Satispay QR saved',
+  routeTerm:'Route to terminal', terms:['POS 1 – Cashier','POS 2 – Mobile Floor'], posReady:'✔ AMOUNT PRESET – PRESENT CARD', posWait:'AWAITING ROUTING',
+  posHelp:'Key the amount into the selected terminal. The flag stays on the table until payment is confirmed.',
+  billT:'Bill {t}', preBill:'🧾 Pre-bill', orderBtn:'📝 Order', unsentWarn:'⚠ {n} items not yet sent to kitchen/bar.', emptyBill:'Empty bill',
+  persons:'{n} people × {v}', split:'Split bill:', preparePay:'📌 Prepare payment', payClose:'✔ Take payment & close table', payPrepared:'{t}: {m} payment prepared',
+  insufficient:'Amount received is too low', unsentTitle:'Unsent items', unsentMsg:'Some items were not sent to the stations. Take {v} anyway?', collect:'Take payment',
+  confirmPay:'Confirm payment', confirmPayMsg:'Take <b>{v}</b> by <b>{m}</b>{x} and free {t}?', confirm:'✔ Confirm', paidClosed:'✔ {t} paid and freed',
+  'pay.cash':'Cash','pay.satispay':'Satispay','pay.card':'Card / POS', 'pay.mixed':'Mixed', allocTitle:'How will the {n} people pay?', perHead:'Share per person: {v}', unassigned:'⚠ {n} people still have no payment method', allAssigned:'✔ All shares are assigned', allocErr:'Assign a payment method to every person', cashGroupTotal:'(cash total: {v})', noneForMethod:'Nobody is paying with this method. Use ＋ above to assign people.', satispayEach:'Each person scans and pays their own share:', cardEach:'Amounts to key into the terminal, one per card:', person:'Person {n}', confirmMixedMsg:'Take <b>{v}</b> split into {n} shares and free {t}?', splitSummary:'Split payment summary', ppl:'{n} ppl', tapHint:'Tap ＋ on a method: if every share is assigned, it moves one over from the others.',
+  precontoT:'PRE-BILL', nonFiscal:'Non-fiscal document – Thank you!', nonFiscalShort:'Non-fiscal document',
+  summaryTitle:'📊 End of Day', since:'since {d}', exportCsv:'⬇ Export CSV', zrep:'🖨 Z Report', closeDay:'↺ Close day',
+  'k.total':'Total revenue','k.closed':'Closed tabs','k.avg':'Average ticket','k.open':'Still open in room',
+  byMethod:'Payments by method', cashDrawer:'Expected cash in drawer: <b>{v}</b>', byCat:'Revenue by category', byWaiter:'By waiter', noData:'No data',
+  topSellers:'Best sellers', transactions:'Transactions', thTime:'Time', thMethod:'Method', terminal:'Terminal', splitCol:'Split', noTx:'No transactions today.',
+  zTitle:'END OF DAY', zRoute:'Z REPORT', tabs:'Tabs',
+  resetMsg:'Reset the statistics ({n} transactions, {v})?', resetOpenWarn:'<br><b>Note:</b> {n} tables are still open and will stay open.', resetCsv:'<br>Export the CSV before continuing.',
+  resetOk:'↺ Reset', newDay:'New day started', csvDone:'CSV exported', csvFile:'end_of_day'
+ },
+ pt:{
+  locale:'pt-BR', wifi:'Modo Wi-Fi Local (Offline)', wifiTip:'O app funciona na rede Wi-Fi local do restaurante, sem Internet', waiterAria:'Garçom',
+  whoAreYou:'— Quem é você? —', addWaiterOpt:'+ Adicionar garçom…', hello:'Olá {n} 👋',
+  'nav.tables':'🪑 Mesas','nav.order':'📝 Pedido','nav.cassa':'💶 Caixa','nav.summary':'📊 Fechamento do Dia',
+  addWaiterTitle:'Adicionar garçom', waiterNamePh:'Nome (ex. Francesca)', addSelect:'Adicionar e selecionar',
+  whoWorking:'Quem está trabalhando?', whoWorkingSub:'Selecione seu nome para abrir ou editar uma mesa.', newWaiter:'+ Novo garçom',
+  cancel:'Cancelar', close:'Fechar', print:'🖨 Imprimir',
+  'st.free':'Livre','st.reserved':'Reservada','st.occupied':'Ocupada',
+  hallTitle:'Salão – Mesas T-01 / T-20', 's.free':'Livres: {n}','s.res':'Reservadas: {n}','s.occ':'Ocupadas: {n}','s.seats':'Lugares em uso: {n}','s.open':'Em aberto no salão: {v}',
+  seats:'{n} lugares', nItems:'{n} itens', reservation:'Reserva', table:'Mesa',
+  openTabAs:'▶ Abrir conta como {n}', openTab:'▶ Abrir conta', markReserved:'📌 Marcar como Reservada',
+  guestArrived:'▶ Clientes chegaram – Abrir conta', editRes:'✎ Editar reserva', cancelRes:'✕ Cancelar reserva',
+  openedBy:'👤 Aberta por <b>{w}</b> às {t} ({m} min)', goOrder:'📝 Abrir pedido / Adicionar', goCassa:'💶 Ir ao Caixa / Conta',
+  takeOver:'🔁 Assumir mesa ({n})', selectWaiter:'selecione o garçom', freeEmpty:'✕ Liberar mesa (vazia)',
+  tOpenedBy:'{t} aberta por {w}', tFreed:'{t} agora está livre', tTaken:'{t} agora atendida por {w}',
+  reserveT:'Reservar {t}', name:'Nome', time:'Horário', resNamePh:'ex. Silva x4', saveRes:'📌 Salvar reserva', tReserved:'{t} reservada',
+  selectTable:'Selecione uma mesa', selectTableSub:'Abra uma mesa no salão ou escolha uma conta aberta:', noOcc:'Nenhuma mesa ocupada.', goHall:'🪑 Ir ao salão',
+  pluPh:'Código + Enter (ex. 301, 2x101)', pluHint:'Digite o código e pressione Enter · use <b>2x301</b> para quantidade', pluNF:'Código não encontrado', pluInvalid:'Código PLU inválido: {v}',
+  routing:'Destino:', 'route.bar':'BAR','route.kitchen':'COZINHA / RESTAURANTE','route.pizzeria':'PIZZARIA / FORNO',
+  'cat.bibite':'Bebidas','cat.antipasto':'Entradas','cat.principale':'Prato Principal','cat.pizzeria':'Pizzaria','cat.dolci':'Sobremesas',
+  hall:'⇦ Salão', openedAt:'Aberta {t} · {m} min', sent:'ENVIADO', new:'NOVO', each:'cada',
+  emptyOrder:'Nenhum item.<br>Toque num prato ou digite um código PLU.', total:'Total', toSend:'{n} a enviar',
+  sendBtn:'🖨 Enviar p/ Cozinha/Bar ({n})', billBtn:'💶 Conta / Caixa', viewOrder:'Ver pedido', send:'🖨 Enviar',
+  gf:'Sem Glúten', cheese:'Queijo Extra', noteLbl:'OBS',
+  alreadySent:'#{c} · já enviado para <b>{r}</b>. Comunique alterações verbalmente ou adicione um novo item.',
+  addAnother:'＋ Adicionar outro', voidItem:'🗑 Estornar item', voidTitle:'Estornar item', voidMsg:'Remover {q}× {n} já enviado? Lembre-se de avisar a estação.', voidOk:'Estornar', voided:'Item estornado',
+  surcharges:'Acréscimos', gfPizza:' – massa sem glúten', noSurDrinks:'Sem acréscimos para bebidas.', quickNotes:'Observações rápidas',
+  otherNotePh:'Outra observação (ex. alergia, ao ponto…)', remove:'🗑 Remover', save:'✔ Salvar', removed:'Item removido', saved:'Alterações salvas',
+  'note.noOnions':'Sem cebola','note.wellDone':'Bem passado','note.noGarlic':'Sem alho','note.spicy':'Picante','note.lactoseFree':'Sem lactose','note.sauceSide':'Molho à parte','note.slices':'Cortada em fatias','note.noBasil':'Sem manjericão','note.kids':'Porção infantil','note.first':'Servir primeiro',
+  'note.noIce':'Sem gelo','note.extraIce':'Gelo extra','note.lemon':'Com limão','note.cold':'Bem gelada','note.glass':'Copo à parte','note.roomTemp':'Temperatura ambiente',
+  ticket:'COMANDA', waiter:'Garçom', covers:'lug.', articles:'Itens', nothingToSend:'Nada para enviar',
+  ticketsTitle:'🖨 Comandas enviadas – Pré-visualização', ticketsRouted:'Comandas encaminhadas ({n}):',
+  openTabs:'Contas abertas', prepared:'✔ Pagamentos preparados: {n} · dinheiro previsto {v}', noOpenTabs:'Nenhuma conta aberta.', selectTab:'Selecione uma conta aberta para preparar o pagamento.',
+  received:'Valor recebido', perPerson:'(por pessoa)', exact:'Exato', changeToPrep:'Troco a preparar', noChange:'Sem troco', missing:'Faltam',
+  enterAmount:'Digite o valor para calcular o troco e as notas/moedas a preparar.',
+  demoQR:'⚠ QR de demonstração – carregue abaixo o QR Satispay da sua loja', scanSatispay:'Mesa {t} · escaneie com o app Satispay',
+  uploadQR:'📷 Carregar QR da loja', changeQR:'📷 Trocar QR da loja', removeQR:'Remover QR', qrSaved:'QR Satispay salvo',
+  routeTerm:'Encaminhar ao terminal', terms:['POS 1 – Caixa','POS 2 – Móvel Salão'], posReady:'✔ VALOR PRÉ-DEFINIDO – APROXIME O CARTÃO', posWait:'AGUARDANDO ENCAMINHAMENTO',
+  posHelp:'Digite o valor no terminal indicado. A marcação fica visível na mesa até o pagamento ser confirmado.',
+  billT:'Conta {t}', preBill:'🧾 Pré-conta', orderBtn:'📝 Pedido', unsentWarn:'⚠ {n} itens ainda não enviados à cozinha/bar.', emptyBill:'Conta vazia',
+  persons:'{n} pessoas × {v}', split:'Dividir conta:', preparePay:'📌 Preparar pagamento', payClose:'✔ Receber e fechar mesa', payPrepared:'{t}: pagamento {m} preparado',
+  insufficient:'Valor recebido insuficiente', unsentTitle:'Itens não enviados', unsentMsg:'Há itens não enviados às estações. Receber {v} mesmo assim?', collect:'Receber',
+  confirmPay:'Confirmar pagamento', confirmPayMsg:'Receber <b>{v}</b> com <b>{m}</b>{x} e liberar {t}?', confirm:'✔ Confirmar', paidClosed:'✔ {t} paga e liberada',
+  'pay.cash':'Dinheiro','pay.satispay':'Satispay','pay.card':'Cartão / POS', 'pay.mixed':'Misto', allocTitle:'Como as {n} pessoas vão pagar?', perHead:'Valor por pessoa: {v}', unassigned:'⚠ {n} pessoas ainda sem forma de pagamento', allAssigned:'✔ Todas as partes estão atribuídas', allocErr:'Atribua uma forma de pagamento a cada pessoa', cashGroupTotal:'(total em dinheiro: {v})', noneForMethod:'Ninguém paga com este método. Use ＋ acima para atribuir pessoas.', satispayEach:'Cada pessoa escaneia e paga a sua parte:', cardEach:'Valores a digitar no terminal, um por cartão:', person:'Pessoa {n}', confirmMixedMsg:'Receber <b>{v}</b> dividido em {n} partes e liberar {t}?', splitSummary:'Resumo do pagamento dividido', ppl:'{n} pess.', tapHint:'Toque ＋ num método: se todas as partes já estão atribuídas, uma é movida dos outros.',
+  precontoT:'PRÉ-CONTA', nonFiscal:'Documento não fiscal – Obrigado!', nonFiscalShort:'Documento não fiscal',
+  summaryTitle:'📊 Fechamento do Dia', since:'desde {d}', exportCsv:'⬇ Exportar CSV', zrep:'🖨 Relatório Z', closeDay:'↺ Fechar o dia',
+  'k.total':'Faturamento total','k.closed':'Contas fechadas','k.avg':'Ticket médio','k.open':'Ainda aberto no salão',
+  byMethod:'Pagamentos por método', cashDrawer:'Dinheiro previsto na gaveta: <b>{v}</b>', byCat:'Faturamento por categoria', byWaiter:'Por garçom', noData:'Sem dados',
+  topSellers:'Mais vendidos', transactions:'Transações', thTime:'Hora', thMethod:'Método', terminal:'Terminal', splitCol:'Dividido', noTx:'Nenhuma transação hoje.',
+  zTitle:'FECHAMENTO DO DIA', zRoute:'RELATÓRIO Z', tabs:'Contas',
+  resetMsg:'Zerar as estatísticas ({n} transações, {v})?', resetOpenWarn:'<br><b>Atenção:</b> {n} mesas ainda estão abertas e continuarão abertas.', resetCsv:'<br>Exporte o CSV antes de continuar.',
+  resetOk:'↺ Zerar', newDay:'Novo dia iniciado', csvDone:'CSV exportado', csvFile:'fechamento'
+ }
+};
+function t(k,v){
+  const d=I18N[S.lang]||I18N.it;let s=d[k];if(s==null)s=I18N.it[k];if(s==null)return k;
+  if(typeof s==='string'&&v)s=s.replace(/\{(\w+)\}/g,(_,x)=>v[x]!=null?v[x]:'');
+  return s;
+}
+const L=()=>t('locale');
+
+/* ===================== DATA ===================== */
+const CATEGORIES = [
+  {id:'bibite',     route:'bar',      icon:'🥤'},
+  {id:'antipasto',  route:'kitchen',  icon:'🥗'},
+  {id:'principale', route:'kitchen',  icon:'🍝'},
+  {id:'pizzeria',   route:'pizzeria', icon:'🍕'},
+  {id:'dolci',      route:'kitchen',  icon:'🍰'}
+];
+const ROUTE_CLS = {bar:'r-bar', kitchen:'r-kitchen', pizzeria:'r-pizzeria'};
+const catName=id=>t('cat.'+id);
+const routeName=r=>t('route.'+r);
+const M = (code,name,price,cat)=>({code,name,price,cat});
+const MENU = [
+  // Bibite 101-110 -> BAR
+  M(101,'Coca-Cola',3.00,'bibite'), M(102,'Coca Zero',3.00,'bibite'), M(103,'Fanta',3.00,'bibite'), M(104,'Sprite',3.00,'bibite'),
+  M(105,'Estathé Pesca',2.50,'bibite'), M(106,'Acqua Frizzante 1L',2.50,'bibite'), M(107,'Acqua Naturale 1L',2.50,'bibite'),
+  M(108,'Birra Moretti',4.50,'bibite'), M(109,'Heineken',4.50,'bibite'), M(110,'Ichnusa Non Filtrata',5.00,'bibite'),
+  // Antipasto 201-210 -> KITCHEN
+  M(201,'Bruschetta al Pomodoro',5.50,'antipasto'), M(202,'Caprese di Bufala',8.50,'antipasto'), M(203,'Tagliere Salumi e Formaggi',14.00,'antipasto'),
+  M(204,'Arancini Siciliani',6.50,'antipasto'), M(205,'Frittura di Calamari',12.00,'antipasto'), M(206,'Prosciutto e Melone',9.00,'antipasto'),
+  M(207,'Vitello Tonnato',11.00,'antipasto'), M(208,'Burrata e Pomodorini',10.00,'antipasto'), M(209,'Supplì al Telefono',5.00,'antipasto'),
+  M(210,'Parmigiana di Melanzane',9.50,'antipasto'),
+  // Portata Principale 251-260 -> KITCHEN
+  M(251,'Spaghetti alla Carbonara',12.00,'principale'), M(252,'Lasagne alla Bolognese',13.00,'principale'), M(253,'Risotto ai Funghi Porcini',15.00,'principale'),
+  M(254,'Tagliatelle al Ragù',12.50,'principale'), M(255,'Gnocchi al Pesto',11.50,'principale'), M(256,'Agnolotti del Plin',14.00,'principale'),
+  M(257,'Tagliata di Manzo',22.00,'principale'), M(258,'Cotoletta alla Milanese',18.00,'principale'), M(259,'Branzino al Forno',20.00,'principale'),
+  M(260,'Penne all\'Arrabbiata',10.50,'principale'),
+  // Pizzeria 301-320 -> PIZZERIA
+  M(301,'Margherita',7.00,'pizzeria'), M(302,'Marinara',6.00,'pizzeria'), M(303,'Diavola',8.50,'pizzeria'), M(304,'Quattro Formaggi',9.50,'pizzeria'),
+  M(305,'Capricciosa',9.50,'pizzeria'), M(306,'Prosciutto e Funghi',9.00,'pizzeria'), M(307,'Quattro Stagioni',9.50,'pizzeria'), M(308,'Napoletana',8.00,'pizzeria'),
+  M(309,'Vegetariana',9.00,'pizzeria'), M(310,'Bufalina',10.00,'pizzeria'), M(311,'Tonno e Cipolla',9.00,'pizzeria'), M(312,'Salsiccia e Friarielli',10.00,'pizzeria'),
+  M(313,'Calzone Classico',9.00,'pizzeria'), M(314,'Boscaiola',9.50,'pizzeria'), M(315,'Parmigiana',9.50,'pizzeria'), M(316,'Crudo e Rucola',10.50,'pizzeria'),
+  M(317,'Ortolana',9.00,'pizzeria'), M(318,'Pugliese',8.50,'pizzeria'), M(319,'Gorgonzola e Noci',10.00,'pizzeria'), M(320,'Tartufata',13.00,'pizzeria'),
+  // Dolci 401-405 -> KITCHEN (not bar)
+  M(401,'Tiramisù',6.00,'dolci'), M(402,'Panna Cotta',5.50,'dolci'), M(403,'Cannolo Siciliano',5.00,'dolci'), M(404,'Bonet Piemontese',5.50,'dolci'),
+  M(405,'Torta della Nonna',5.50,'dolci')
+];
+const MENU_BY_CODE = Object.fromEntries(MENU.map(m=>[m.code,m]));
+const CAT_BY_ID = Object.fromEntries(CATEGORIES.map(c=>[c.id,c]));
+const SURCHARGE = {gf:2.00, cheese:1.50};
+const NOTES = {
+  drink:['noIce','extraIce','lemon','cold','glass','roomTemp'],
+  food:['noOnions','wellDone','noGarlic','spicy','lactoseFree','sauceSide','slices','noBasil','kids','first']
+};
+const noteLabel=k=>{const v=t('note.'+k);return v==='note.'+k?k:v;};
+const SEATS = [2,2,4,4,4,6,2,4,4,8,2,4,6,4,2,4,4,6,8,10];
+const DEFAULT_WAITERS = ['Marco','Giulia','Luca','Sofia','Andrea'];
+const PAY_ICON = {cash:'💶', satispay:'📱', card:'💳'};
+const payName=m=>t('pay.'+m);
+const termName=i=>(t('terms')[i]||t('terms')[0]);
+
+/* ===================== STATE ===================== */
+const KEY='pizzeriaPOS_v1';
+function freshTable(i){return {id:'T-'+String(i+1).padStart(2,'0'),seats:SEATS[i],status:'free',waiter:null,openedAt:null,resName:'',resTime:'',items:[],payPref:null,ticketsSent:0};}
+function defaultState(){return {tables:SEATS.map((_,i)=>freshTable(i)),waiters:DEFAULT_WAITERS.slice(),waiter:'',sales:[],ticketNo:1,theme:null,lang:'it',satispayQR:null,dayOpened:Date.now()};}
+let S = load();
+let UI = {view:'tables', tableId:null, cat:'bibite', cassaId:null, payMethod:'cash', received:'', terminal:0, split:1};
+
+const QRKEY=KEY+'_qr';
+function load(){
+  let st=defaultState();
+  try{const raw=localStorage.getItem(KEY); if(raw){const s=JSON.parse(raw);
+    if(s.satispayQR){try{localStorage.setItem(QRKEY,s.satispayQR);}catch(e){} delete s.satispayQR;} // migrate old saves
+    st=Object.assign(st,s);} }catch(e){}
+  try{st.satispayQR=localStorage.getItem(QRKEY)||null;}catch(e){}
+  return st;
+}
+let saveT=null;
+function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;}try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='satispayQR'?undefined:v));}catch(e){}}
+function save(){if(!saveT)saveT=setTimeout(flushSave,120);}
+function saveQR(){try{S.satispayQR?localStorage.setItem(QRKEY,S.satispayQR):localStorage.removeItem(QRKEY);}catch(e){}}
+window.addEventListener('pagehide',flushSave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();});
+window.addEventListener('beforeunload',flushSave);
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===QRKEY){S=load();applyLang();render();}});
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+const eur=n=>'€ '+(Math.round(n*100)/100).toFixed(2).replace('.',S.lang==='en'?'.':',');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const tbl=id=>S.tables.find(x=>x.id===id);
+const fmtTime=ts=>new Date(ts).toLocaleTimeString(L(),{hour:'2-digit',minute:'2-digit'});
+const mins=ts=>Math.max(0,Math.round((Date.now()-ts)/60000));
+function unitPrice(it){const m=MENU_BY_CODE[it.code];return m.price+(it.gf?SURCHARGE.gf:0)+(it.cheese?SURCHARGE.cheese:0);}
+function lineTotal(it){return unitPrice(it)*it.qty;}
+function tableTotal(x){return x.items.reduce((a,it)=>a+lineTotal(it),0);}
+function itemCount(x){return x.items.reduce((a,it)=>a+it.qty,0);}
+function isDrink(code){return MENU_BY_CODE[code].cat==='bibite';}
+function modsText(it,html=true){
+  const p=[];
+  if(it.gf) p.push(html?`<span class="sur">${t('gf')} +${eur(SURCHARGE.gf)}</span>`:t('gf').toUpperCase());
+  if(it.cheese) p.push(html?`<span class="sur">${t('cheese')} +${eur(SURCHARGE.cheese)}</span>`:t('cheese').toUpperCase());
+  (it.notes||[]).forEach(n=>p.push(esc(noteLabel(n))));
+  if(it.note) p.push((html?'✎ ':t('noteLbl')+': ')+esc(it.note));
+  return p.join(html?' · ':'\n');
+}
+let toastT;
+function toast(msg,type=''){const el=$('#toast');el.textContent=msg;el.className='toast show '+type;clearTimeout(toastT);toastT=setTimeout(()=>el.className='toast',2200);}
+function openModal(html,wide=false){$('#modalBox').className='modal-box'+(wide?' wide':'');$('#modalBox').innerHTML=html;$('#modal').classList.add('open');}
+function closeModal(){$('#modal').classList.remove('open');}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+function mhead(title){return `<div class="mhead"><h2>${title}</h2><button class="xbtn" onclick="closeModal()" aria-label="${t('close')}">✕</button></div>`;}
+function confirmBox(title,msg,okLabel,cb,cls='primary'){
+  openModal(mhead(title)+`<p>${msg}</p><div class="row"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><span class="spacer"></span><button class="btn ${cls}" id="cfOk">${okLabel}</button></div>`);
+  $('#cfOk').onclick=()=>{closeModal();cb();};
+}
+
+/* ===================== THEME / LANGUAGE / HEADER ===================== */
+function applyTheme(){
+  const th=S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  document.documentElement.setAttribute('data-theme',th);
+  $('#themeKnob').textContent=th==='dark'?'🌙':'☀️';
+}
+let themeT;
+$('#themeBtn').onclick=()=>{const h=document.documentElement,cur=h.getAttribute('data-theme');h.classList.add('theme-anim');clearTimeout(themeT);themeT=setTimeout(()=>h.classList.remove('theme-anim'),450);S.theme=cur==='dark'?'light':'dark';save();applyTheme();};
+function applyLang(){
+  if(!I18N[S.lang])S.lang='it';
+  document.documentElement.lang=S.lang;
+  $('#langSel').value=S.lang;
+  $('#wifiTxt').textContent=t('wifi');
+  $('#wifiBadge').title=t('wifiTip');
+  $('#waiterSel').setAttribute('aria-label',t('waiterAria'));
+  document.querySelectorAll('#nav button').forEach(b=>{
+    b.innerHTML=t('nav.'+b.dataset.view)+(b.dataset.view==='cassa'?' <span class="cnt" id="cassaCnt">0</span>':'');
+  });
+  renderWaiterSel();tickClock();setHdrH();
+}
+$('#langSel').onchange=e=>{S.lang=e.target.value;save();closeModal();applyLang();render();};
+function renderWaiterSel(){
+  const sel=$('#waiterSel');
+  sel.innerHTML=`<option value="">${t('whoAreYou')}</option>`+S.waiters.map(w=>`<option ${w===S.waiter?'selected':''}>${esc(w)}</option>`).join('')+`<option value="__add">${t('addWaiterOpt')}</option>`;
+}
+$('#waiterSel').onchange=e=>{
+  if(e.target.value==='__add'){renderWaiterSel();addWaiterModal();return;}
+  S.waiter=e.target.value;save();if(S.waiter)toast(t('hello',{n:S.waiter}),'ok');
+};
+function addWaiterModal(after){
+  openModal(mhead(t('addWaiterTitle'))+`<input id="nwName" placeholder="${t('waiterNamePh')}" maxlength="20"><div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn go" id="nwOk">${t('addSelect')}</button></div>`);
+  const inp=$('#nwName');inp.focus();
+  const ok=()=>{const v=inp.value.trim();if(!v)return;if(!S.waiters.includes(v))S.waiters.push(v);S.waiter=v;save();renderWaiterSel();closeModal();toast(t('hello',{n:v}),'ok');if(after)after();};
+  $('#nwOk').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok();};
+}
+function requireWaiter(cb){
+  if(S.waiter){cb();return;}
+  openModal(mhead(t('whoWorking'))+`<p class="muted">${t('whoWorkingSub')}</p><div class="action-list">${S.waiters.map(w=>`<button class="btn forest block" data-w="${esc(w)}">👤 ${esc(w)}</button>`).join('')}<button class="btn ghost block" id="wAdd">${t('newWaiter')}</button></div>`);
+  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.waiter=b.dataset.w;save();renderWaiterSel();closeModal();toast(t('hello',{n:S.waiter}),'ok');cb();});
+  $('#wAdd').onclick=()=>addWaiterModal(cb);
+}
+function tickClock(){$('#clock').textContent=new Date().toLocaleString(L(),{weekday:'short',hour:'2-digit',minute:'2-digit'});}
+setInterval(()=>{if(document.hidden)return;tickClock();if(UI.view==='tables'&&!$('#modal').classList.contains('open'))renderTables();},30000);
+
+/* ===================== NAV ===================== */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
+function go(v){UI.view=v;render();window.scrollTo({top:0,behavior:'smooth'});}
+function render(){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===UI.view));
+  $('#cassaCnt').textContent=S.tables.filter(x=>x.status==='occupied').length;
+  document.body.classList.toggle('has-mbar',UI.view==='order'&&!!UI.tableId);
+  $('#mbar').style.display='';
+  if(UI.view==='tables')renderTables();
+  else if(UI.view==='order')renderOrder();
+  else if(UI.view==='cassa')renderCassa();
+  else renderSummary();
+  if(UI.view!=='order')$('#mbar').style.display='none';
+}
+function setHdrH(){document.documentElement.style.setProperty('--hdrH',$('#hdr').offsetHeight+'px');}
+window.addEventListener('resize',setHdrH);
+
+/* ===================== TABLES VIEW ===================== */
+function renderTables(){
+  const occ=S.tables.filter(x=>x.status==='occupied'),res=S.tables.filter(x=>x.status==='reserved');
+  const covers=occ.reduce((a,x)=>a+x.seats,0);
+  $('#main').innerHTML=`
+  <div class="row" style="margin-bottom:10px"><h2 style="margin:0">${t('hallTitle')}</h2><span class="spacer"></span>
+    <div class="legend"><span><i style="background:var(--st-free)"></i>${t('st.free')}</span><span><i style="background:var(--st-res)"></i>${t('st.reserved')}</span><span><i style="background:var(--st-occ)"></i>${t('st.occupied')}</span></div></div>
+  <div class="stats-strip">
+    <span class="stat-pill">🟢 ${t('s.free',{n:20-occ.length-res.length})}</span>
+    <span class="stat-pill">🟡 ${t('s.res',{n:res.length})}</span>
+    <span class="stat-pill">🔴 ${t('s.occ',{n:occ.length})}</span>
+    <span class="stat-pill">🪑 ${t('s.seats',{n:covers})}</span>
+    <span class="stat-pill">💶 ${t('s.open',{v:eur(occ.reduce((a,x)=>a+tableTotal(x),0))})}</span>
+  </div>
+  <div class="tgrid">${S.tables.map(x=>{
+    let info='';
+    if(x.status==='occupied') info=`<div class="twaiter">👤 ${esc(x.waiter)}</div><div class="tinfo">⏱ ${mins(x.openedAt)} min · ${t('nItems',{n:itemCount(x)})} · <b>${eur(tableTotal(x))}</b></div>`;
+    if(x.status==='reserved') info=`<div class="twaiter">📌 ${esc(x.resName||t('reservation'))}</div><div class="tinfo">${x.resTime?'🕒 '+esc(x.resTime):''}</div>`;
+    const flag=x.payPref?`<span class="tflag">${prefLabel(x)}</span>`:'';
+    return `<button class="tcard ${x.status}" data-t="${x.id}">${flag}<span class="tno">${x.id}</span><span class="tseats">🪑 ${t('seats',{n:x.seats})}</span><span class="tstat">${t('st.'+x.status)}</span>${info}</button>`;
+  }).join('')}</div>`;
+  document.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>tableSheet(b.dataset.t));
+}
+function tableSheet(id){
+  const x=tbl(id);let body='';
+  if(x.status==='free'){
+    body=`<p class="muted">🪑 ${t('seats',{n:x.seats})} · ${t('st.free')}</p><div class="action-list">
+      <button class="btn go block" id="aOpen">${S.waiter?t('openTabAs',{n:esc(S.waiter)}):t('openTab')}</button>
+      <button class="btn warn block" id="aRes">${t('markReserved')}</button></div>`;
+  }else if(x.status==='reserved'){
+    body=`<p>📌 <b>${esc(x.resName||t('reservation'))}</b> ${x.resTime?'· 🕒 '+esc(x.resTime):''}</p><div class="action-list">
+      <button class="btn go block" id="aOpen">${t('guestArrived')}</button>
+      <button class="btn warn block" id="aRes">${t('editRes')}</button>
+      <button class="btn ghost block" id="aFree">${t('cancelRes')}</button></div>`;
+  }else{
+    body=`<p>${t('openedBy',{w:esc(x.waiter),t:fmtTime(x.openedAt),m:mins(x.openedAt)})}<br>${t('nItems',{n:itemCount(x)})} · <b>${eur(tableTotal(x))}</b></p><div class="action-list">
+      <button class="btn primary block" id="aOrder">${t('goOrder')}</button>
+      <button class="btn forest block" id="aCassa">${t('goCassa')}</button>
+      <button class="btn ghost block" id="aTake">${t('takeOver',{n:S.waiter?esc(S.waiter):t('selectWaiter')})}</button>
+      ${x.items.length===0?`<button class="btn ghost block" id="aFree">${t('freeEmpty')}</button>`:''}</div>`;
+  }
+  openModal(mhead(t('table')+' '+x.id)+body);
+  const on=(sel,fn)=>{const e=$(sel);if(e)e.onclick=fn;};
+  on('#aOpen',()=>requireWaiter(()=>{x.status='occupied';x.waiter=S.waiter;x.openedAt=Date.now();x.items=[];x.payPref=null;save();closeModal();UI.tableId=x.id;toast(t('tOpenedBy',{t:x.id,w:S.waiter}),'ok');go('order');}));
+  on('#aRes',()=>reserveModal(x));
+  on('#aFree',()=>{Object.assign(x,freshTable(S.tables.indexOf(x)));save();closeModal();render();toast(t('tFreed',{t:x.id}),'ok');});
+  on('#aOrder',()=>{closeModal();UI.tableId=x.id;go('order');});
+  on('#aCassa',()=>{closeModal();UI.cassaId=x.id;loadPref(x);go('cassa');});
+  on('#aTake',()=>requireWaiter(()=>{x.waiter=S.waiter;save();closeModal();render();toast(t('tTaken',{t:x.id,w:S.waiter}),'ok');}));
+}
+function reserveModal(x){
+  openModal(mhead(t('reserveT',{t:x.id}))+`<div class="lbl">${t('name')}</div><input id="rName" value="${esc(x.resName)}" placeholder="${t('resNamePh')}"><div class="lbl">${t('time')}</div><input id="rTime" type="time" value="${esc(x.resTime)}">
+  <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn warn" id="rOk">${t('saveRes')}</button></div>`);
+  $('#rOk').onclick=()=>{x.status='reserved';x.resName=$('#rName').value.trim();x.resTime=$('#rTime').value;save();closeModal();render();toast(t('tReserved',{t:x.id}),'ok');};
+}
+
+/* ===================== ORDER VIEW ===================== */
+function renderOrder(){
+  const x=UI.tableId?tbl(UI.tableId):null;
+  if(!x||x.status!=='occupied'){
+    const occ=S.tables.filter(y=>y.status==='occupied');
+    $('#main').innerHTML=`<div class="card"><h2>${t('selectTable')}</h2><p class="muted">${t('selectTableSub')}</p>
+    <div class="tgrid">${occ.map(y=>`<button class="tcard occupied" data-t="${y.id}"><span class="tno">${y.id}</span><span class="twaiter">👤 ${esc(y.waiter)}</span><span class="tinfo">${eur(tableTotal(y))}</span></button>`).join('')||`<div class="empty">${t('noOcc')}</div>`}</div>
+    <div style="margin-top:14px"><button class="btn primary" onclick="go('tables')">${t('goHall')}</button></div></div>`;
+    document.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>{UI.tableId=b.dataset.t;render();});
+    $('#mbar').style.display='none';return;
+  }
+  const cat=CAT_BY_ID[UI.cat];
+  $('#main').innerHTML=`
+  <div class="order-layout">
+   <section>
+    <div class="order-head">
+      <div class="plu-wrap"><span class="ico">PLU</span><input id="plu" inputmode="numeric" autocomplete="off" placeholder="${t('pluPh')}" aria-label="PLU"><div class="plu-hint" id="pluHint">${t('pluHint')}</div></div>
+    </div>
+    <div class="cats">${CATEGORIES.map(c=>`<button data-c="${c.id}" class="${c.id===UI.cat?'active':''}">${c.icon} ${catName(c.id)}</button>`).join('')}</div>
+    <div class="row" style="margin-bottom:8px"><span class="muted" style="font-size:.85rem">${t('routing')} <span class="route-tag">${routeName(cat.route)}</span></span></div>
+    <div class="mgrid">${MENU.filter(m=>m.cat===UI.cat).map(m=>`<button class="mitem" data-code="${m.code}"><span class="code">${m.code}</span><span class="nm">${esc(m.name)}</span><span class="pr">${eur(m.price)}</span></button>`).join('')}</div>
+   </section>
+   <aside class="card summary" id="summary"></aside>
+  </div>`;
+  document.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{UI.cat=b.dataset.c;renderOrder();});
+  document.querySelectorAll('.mitem').forEach(b=>b.onclick=()=>addItem(+b.dataset.code,1));
+  const plu=$('#plu');
+  plu.oninput=()=>{const r=parsePLU(plu.value);$('#pluHint').innerHTML=plu.value?(r?`<b>${r.qty}× ${r.code} – ${esc(MENU_BY_CODE[r.code].name)}</b> ${eur(MENU_BY_CODE[r.code].price)} ↵`:`<span style="color:var(--st-occ)">${t('pluNF')}</span>`):t('pluHint');};
+  plu.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const r=parsePLU(plu.value);if(r){addItem(r.code,r.qty);plu.value='';plu.oninput();}else{toast(t('pluInvalid',{v:plu.value}),'err');plu.select();}}};
+  if(matchMedia('(pointer:fine)').matches)plu.focus();
+  renderSummaryPanel();
+}
+function parsePLU(v){
+  v=v.trim().toLowerCase();if(!v)return null;
+  let m=v.match(/^(\d+)\s*[x*]\s*(\d+)$/);
+  if(m){const a=+m[1],b=+m[2];if(MENU_BY_CODE[b]&&a>0&&a<100)return{code:b,qty:a};if(MENU_BY_CODE[a]&&b>0&&b<100)return{code:a,qty:b};return null;}
+  if(/^\d+$/.test(v)&&MENU_BY_CODE[+v])return{code:+v,qty:1};
+  return null;
+}
+function addItem(code,qty){
+  const x=tbl(UI.tableId);if(!x)return;
+  requireWaiter(()=>{
+    const ex=x.items.find(i=>i.code===code&&!i.sent&&!i.gf&&!i.cheese&&!(i.notes||[]).length&&!i.note);
+    if(ex)ex.qty+=qty;else x.items.push({uid:uid(),code,qty,gf:false,cheese:false,notes:[],note:'',sent:false,by:S.waiter});
+    x.payPref=null;save();renderSummaryPanel();
+    toast(`+${qty} ${MENU_BY_CODE[code].name}`,'ok');
+  });
+}
+function renderSummaryPanel(){
+  const x=tbl(UI.tableId);const el=$('#summary');if(!el)return;
+  const unsent=x.items.filter(i=>!i.sent);const nUnsent=unsent.reduce((a,i)=>a+i.qty,0);
+  el.innerHTML=`
+   <div class="sum-head"><div><div class="big">${x.id}</div><div class="muted">🪑 ${t('seats',{n:x.seats})} · 👤 ${esc(x.waiter)}</div><div class="muted" style="font-size:.8rem">${t('openedAt',{t:fmtTime(x.openedAt),m:mins(x.openedAt)})}</div></div>
+   <button class="btn ghost sm" onclick="go('tables')">${t('hall')}</button></div>
+   <div class="olist">${x.items.length?x.items.map(it=>`<div class="oline ${it.sent?'sent':''}" data-u="${it.uid}">
+      <span class="q">${it.qty}</span>
+      <div><div class="n">${esc(MENU_BY_CODE[it.code].name)}${it.sent?`<span class="sent-tag">${t('sent')}</span>`:`<span class="new-tag">${t('new')}</span>`}</div><div class="mods">#${it.code} · ${eur(unitPrice(it))} ${t('each')}${modsText(it)?' · '+modsText(it):''}</div></div>
+      <span class="p">${eur(lineTotal(it))}</span></div>`).join(''):`<div class="empty">${t('emptyOrder')}</div>`}</div>
+   <div class="totals"><div class="tot"><span>${t('total')}</span><span>${eur(tableTotal(x))}</span></div><div class="muted" style="font-size:.82rem;margin-top:4px">${t('nItems',{n:itemCount(x)})} · ${t('toSend',{n:nUnsent})}</div></div>
+   <div class="action-list" style="margin-top:12px">
+     <button class="btn primary block" id="sendBtn" ${unsent.length?'':'disabled'}>${t('sendBtn',{n:nUnsent})}</button>
+     <button class="btn forest block" id="toCassa" ${x.items.length?'':'disabled'}>${t('billBtn')}</button>
+   </div>`;
+  el.querySelectorAll('.oline').forEach(l=>l.onclick=()=>modModal(l.dataset.u));
+  $('#sendBtn').onclick=sendOrder;
+  $('#toCassa').onclick=()=>{UI.cassaId=x.id;loadPref(x);go('cassa');};
+  const mb=$('#mbar');
+  mb.innerHTML=`<div><div class="mt">${x.id} · ${eur(tableTotal(x))}</div><div style="font-size:.78rem;opacity:.8">${t('nItems',{n:itemCount(x)})} · ${t('toSend',{n:nUnsent})}</div></div><span class="spacer"></span>
+    <button class="btn ghost sm" style="color:var(--cream);border-color:rgba(255,249,249,.4)" onclick="document.getElementById('summary').scrollIntoView({behavior:'smooth'})">${t('viewOrder')}</button>
+    <button class="btn go sm" ${unsent.length?'':'disabled'} onclick="sendOrder()">${t('send')}</button>`;
+}
+function modModal(u){
+  const x=tbl(UI.tableId);const it=x.items.find(i=>i.uid===u);if(!it)return;
+  const m=MENU_BY_CODE[it.code];const drink=isDrink(it.code);
+  const draft={qty:it.qty,gf:it.gf,cheese:it.cheese,notes:(it.notes||[]).slice(),note:it.note||''};
+  if(it.sent){
+    openModal(mhead(esc(m.name))+`<p class="muted">${t('alreadySent',{c:m.code,r:routeName(CAT_BY_ID[m.cat].route)})}</p>
+    <div class="bill-lines"><div class="bl"><span>${it.qty}× ${esc(m.name)}<small>${modsText(it)}</small></span><b>${eur(lineTotal(it))}</b></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="mDup">${t('addAnother')}</button><span class="spacer"></span><button class="btn primary" id="mVoid">${t('voidItem')}</button></div>`);
+    $('#mDup').onclick=()=>{x.items.push({uid:uid(),code:it.code,qty:1,gf:it.gf,cheese:it.cheese,notes:(it.notes||[]).slice(),note:it.note,sent:false,by:S.waiter});save();closeModal();renderSummaryPanel();};
+    $('#mVoid').onclick=()=>confirmBox(t('voidTitle'),t('voidMsg',{q:it.qty,n:esc(m.name)}),t('voidOk'),()=>{x.items=x.items.filter(i=>i!==it);save();renderSummaryPanel();toast(t('voided'));});
+    return;
+  }
+  const draw=()=>{
+    const unit=m.price+(draft.gf?SURCHARGE.gf:0)+(draft.cheese?SURCHARGE.cheese:0);
+    openModal(mhead(`<span class="route-tag" style="font-size:.75rem;vertical-align:middle">#${m.code}</span> ${esc(m.name)}`)+`
+    <div class="row"><div class="qty"><button id="qm">−</button><span>${draft.qty}</span><button id="qp">+</button></div><span class="spacer"></span><div style="text-align:right"><div class="muted" style="font-size:.8rem">${eur(unit)} ${t('each')}</div><div style="font-size:1.4rem;font-weight:900">${eur(unit*draft.qty)}</div></div></div>
+    <div class="lbl">${t('surcharges')}</div>
+    ${!drink?`<label class="opt ${draft.gf?'on':''}"><input type="checkbox" id="oGf" ${draft.gf?'checked':''}><span>🌾 <b>${t('gf')}</b>${m.cat==='pizzeria'?t('gfPizza'):''}</span><span class="sur">+${eur(SURCHARGE.gf)}</span></label>
+    <label class="opt ${draft.cheese?'on':''}"><input type="checkbox" id="oCh" ${draft.cheese?'checked':''}><span>🧀 <b>${t('cheese')}</b></span><span class="sur">+${eur(SURCHARGE.cheese)}</span></label>`:`<p class="muted" style="font-size:.85rem">${t('noSurDrinks')}</p>`}
+    <div class="lbl">${t('quickNotes')}</div>
+    <div class="chips">${(drink?NOTES.drink:NOTES.food).map(n=>`<button class="chip ${draft.notes.includes(n)?'on':''}" data-n="${n}">${esc(noteLabel(n))}</button>`).join('')}</div>
+    <input id="oNote" placeholder="${t('otherNotePh')}" value="${esc(draft.note)}" maxlength="80">
+    <div class="row" style="margin-top:16px"><button class="btn ghost" id="mDel">${t('remove')}</button><span class="spacer"></span><button class="btn go" id="mSave">${t('save')}</button></div>`);
+    $('#qm').onclick=()=>{if(draft.qty>1){draft.qty--;draft.note=$('#oNote').value;draw();}};
+    $('#qp').onclick=()=>{draft.qty++;draft.note=$('#oNote').value;draw();};
+    if(!drink){$('#oGf').onchange=e=>{draft.gf=e.target.checked;draft.note=$('#oNote').value;draw();};$('#oCh').onchange=e=>{draft.cheese=e.target.checked;draft.note=$('#oNote').value;draw();};}
+    document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const n=c.dataset.n;draft.notes=draft.notes.includes(n)?draft.notes.filter(y=>y!==n):[...draft.notes,n];draft.note=$('#oNote').value;draw();});
+    $('#mDel').onclick=()=>{x.items=x.items.filter(i=>i!==it);x.payPref=null;save();closeModal();renderSummaryPanel();toast(t('removed'));};
+    $('#mSave').onclick=()=>{Object.assign(it,draft,{note:$('#oNote').value.trim()});x.payPref=null;save();closeModal();renderSummaryPanel();toast(t('saved'),'ok');};
+  };
+  draw();
+}
+
+/* ===================== DISPATCH / TICKETS ===================== */
+function ticketHTML(tk){
+  return `<div class="ticket"><span class="route ${ROUTE_CLS[tk.route]}">${routeName(tk.route)}</span>
+   <div class="tt">${t('ticket')} #${String(tk.no).padStart(4,'0')}</div>
+   <div class="tl"><b>${t('table').toUpperCase()} ${tk.table}</b><span>${fmtTime(tk.time)}</span></div>
+   <div class="tl"><span>${t('waiter')}: ${esc(tk.waiter)}</span><span>${tk.seats} ${t('covers')}</span></div>
+   <div style="border-bottom:2px dashed #111;margin:6px 0"></div>
+   ${tk.items.map(i=>`<div class="ti"><b>${i.qty} × ${esc(i.name)}</b> <span style="float:right">${i.code}</span>${i.mods?`<div class="tm">${esc(i.mods).replace(/\n/g,'<br>')}</div>`:''}</div>`).join('')}
+   <div class="tf">${t('articles')}: ${tk.items.reduce((a,i)=>a+i.qty,0)} · ${new Date(tk.time).toLocaleDateString(L())}</div></div>`;
+}
+function sendOrder(){
+  const x=tbl(UI.tableId);const unsent=x.items.filter(i=>!i.sent);
+  if(!unsent.length){toast(t('nothingToSend'));return;}
+  const groups={};
+  unsent.forEach(it=>{const r=CAT_BY_ID[MENU_BY_CODE[it.code].cat].route;(groups[r]=groups[r]||[]).push(it);});
+  const order=['bar','kitchen','pizzeria'];const now=Date.now();
+  const tickets=order.filter(r=>groups[r]).map(r=>({no:S.ticketNo++,route:r,table:x.id,waiter:S.waiter||x.waiter,seats:x.seats,time:now,
+    items:groups[r].map(it=>({qty:it.qty,code:it.code,name:MENU_BY_CODE[it.code].name,mods:modsText(it,false)}))}));
+  unsent.forEach(i=>{i.sent=true;i.sentAt=now;});x.ticketsSent+=tickets.length;save();
+  const html=tickets.map(ticketHTML).join('');
+  openModal(mhead(t('ticketsTitle'))+`<p class="muted">${t('ticketsRouted',{n:tickets.length})} ${tickets.map(k=>'<b>'+routeName(k.route)+'</b>').join(', ')}</p>
+    <div class="tickets">${html}</div><div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn ghost" onclick="closeModal()">${t('close')}</button><button class="btn primary" id="prt">${t('print')}</button></div>`,true);
+  $('#prt').onclick=()=>{$('#printArea').innerHTML=html;window.print();};
+  renderSummaryPanel();
+}
+
+/* ===================== CASSA ===================== */
+const METHODS=['cash','card','satispay'];
+function loadPref(x){
+  const pp=x&&x.payPref;
+  if(pp){UI.payMethod=pp.method==='mixed'?'cash':pp.method;UI.received=pp.received||'';UI.terminal=pp.terminal||0;UI.split=pp.split||1;UI.alloc=Object.assign({cash:0,card:0,satispay:0},pp.alloc||{[UI.payMethod]:UI.split});}
+  else{UI.payMethod='cash';UI.received='';UI.terminal=0;UI.split=1;UI.alloc={cash:1,card:0,satispay:0};}
+}
+function changeBoxInner(rec,due){
+  const chg=Math.round((rec-due)*100);
+  return rec?(chg>=0?`<div class="muted">${t('changeToPrep')}</div><div class="cv">${eur(chg/100)}</div><div class="denoms">${changeBreakdown(chg).map(d=>`<span class="denom ${d.d>=500?'note':''}">${d.n} × ${eur(d.d/100)}</span>`).join('')||`<span class="denom">${t('noChange')}</span>`}</div>`:`<div class="muted">${t('missing')}</div><div class="cv">${eur(-chg/100)}</div>`):`<div class="muted">${t('enterAmount')}</div>`;
+}
+function changeBreakdown(cents){
+  const den=[5000,2000,1000,500,200,100,50,20,10,5,2,1];const out=[];
+  for(const d of den){const n=Math.floor(cents/d);if(n){out.push({d,n});cents-=n*d;}}
+  return out;
+}
+/* Split a total into n shares (cents-exact) and assign them to methods in order cash, card, satispay */
+function splitPlan(total,split,alloc,single){
+  const cents=Math.round(total*100);const n=Math.max(1,split);
+  const base=Math.floor(cents/n),r=cents-base*n;
+  const shares=Array.from({length:n},(_,i)=>(base+(i<r?1:0))/100);
+  const a=n>1?alloc:{cash:0,card:0,satispay:0,[single]:1};
+  const groups={};let i=0;
+  METHODS.forEach(m=>{const c=Math.max(0,a[m]|0);const sh=shares.slice(i,i+c);i+=c;groups[m]={count:sh.length,shares:sh,amount:Math.round(sh.reduce((x,y)=>x+y,0)*100)/100};});
+  const assigned=METHODS.reduce((x,m)=>x+groups[m].count,0);
+  return {shares,groups,assigned,unassigned:n-assigned,perHead:shares[0]};
+}
+function prefPlan(x){const pp=x.payPref;return splitPlan(tableTotal(x),pp.split||1,Object.assign({cash:0,card:0,satispay:0},pp.alloc||{}),pp.method==='mixed'?'cash':pp.method);}
+function prefLabel(x){
+  const pp=x.payPref;if(!pp)return '';
+  if((pp.split||1)>1){const pl=prefPlan(x);return METHODS.filter(m=>pl.groups[m].count).map(m=>`${PAY_ICON[m]}${pl.groups[m].count}`).join(' ');}
+  return `${PAY_ICON[pp.method]} ${payName(pp.method)}`;
+}
+function renderCassa(){
+  const occ=S.tables.filter(x=>x.status==='occupied');
+  if(UI.cassaId&&!occ.find(x=>x.id===UI.cassaId))UI.cassaId=null;
+  if(!UI.cassaId&&occ.length){UI.cassaId=occ[0].id;loadPref(occ[0]);}
+  if(!UI.alloc)UI.alloc={cash:1,card:0,satispay:0};
+  const prepared=occ.filter(x=>x.payPref);
+  const expCash=prepared.reduce((a,x)=>a+prefPlan(x).groups.cash.amount,0);
+  $('#main').innerHTML=`<div class="cassa-layout">
+   <aside class="card"><h2>${t('openTabs')}</h2>
+     ${prepared.length?`<div class="muted" style="font-size:.8rem;margin-bottom:8px">${t('prepared',{n:prepared.length,v:eur(expCash)})}</div>`:''}
+     ${occ.map(x=>`<div class="qitem ${x.id===UI.cassaId?'sel':''}" data-t="${x.id}"><div><div class="tn">${x.id}</div><div class="muted" style="font-size:.8rem">👤 ${esc(x.waiter)} · ${mins(x.openedAt)} min</div></div><span class="spacer"></span><div style="text-align:right"><b>${eur(tableTotal(x))}</b>${x.payPref?`<div><span class="pref">${prefLabel(x)}</span></div>`:''}</div></div>`).join('')||`<div class="empty">${t('noOpenTabs')}</div>`}
+   </aside>
+   <section id="cassaDetail"></section></div>`;
+  document.querySelectorAll('.qitem').forEach(q=>q.onclick=()=>{UI.cassaId=q.dataset.t;loadPref(tbl(UI.cassaId));renderCassa();});
+  renderCassaDetail();
+}
+function renderCassaDetail(){
+  const el=$('#cassaDetail');const x=UI.cassaId?tbl(UI.cassaId):null;
+  if(!x){el.innerHTML=`<div class="card empty">${t('selectTab')}</div>`;return;}
+  const total=Math.round(tableTotal(x)*100)/100;const unsent=x.items.filter(i=>!i.sent);
+  const split=Math.max(1,UI.split|0);const multi=split>1;
+  const plan=splitPlan(total,split,UI.alloc,UI.payMethod);
+  const G=plan.groups[UI.payMethod];
+  const due=multi?G.amount:total;
+  const sharesHTML=sh=>sh.length>1?`<div class="shares">${sh.map((v,i)=>`<span>${t('person',{n:i+1})}: ${eur(v)}</span>`).join('')}</div>`:'';
+  let pay='';
+  if(multi&&!G.count){
+    pay=`<div class="empty">${t('noneForMethod')}</div>`;
+  }else if(UI.payMethod==='cash'){
+    const rec=parseFloat(String(UI.received).replace(',','.'))||0;const chg=Math.round((rec-due)*100);
+    const quick=[...new Set([due,Math.ceil(due/5)*5,Math.ceil(due/10)*10,20,50,100,200].filter(v=>v>=due))].slice(0,6);
+    pay=`<div class="lbl">${t('received')} ${multi?t('cashGroupTotal',{v:eur(due)}):''}</div>
+     ${multi?sharesHTML(G.shares):''}
+     <input id="recv" inputmode="decimal" placeholder="0,00" value="${esc(UI.received)}">
+     <div class="quick-cash">${quick.map(v=>`<button class="btn sm ghost" data-q="${v}">${v===due?t('exact')+' ':''}${eur(v)}</button>`).join('')}</div>
+     <div class="change-box ${rec&&chg<0?'neg':''}" id="chgBox">${changeBoxInner(rec,due)}</div>`;
+  }else if(UI.payMethod==='satispay'){
+    pay=`<div class="qrbox"><span class="sp">satispay</span>
+      ${S.satispayQR?`<img src="${S.satispayQR}" alt="Satispay QR">`:`<canvas id="qrc" width="29" height="29"></canvas><div class="demo-ov">${t('demoQR')}</div>`}
+      <div style="font-size:1.6rem;font-weight:900">${multi?G.count+' × '+eur(G.shares[0]):eur(due)}</div>${multi?`<div style="font-weight:700">= ${eur(due)}</div>`:''}<div style="font-size:.85rem">${t('scanSatispay',{t:x.id})}</div></div>
+     ${multi&&G.count>1?`<div class="lbl">${t('satispayEach')}</div>${sharesHTML(G.shares)}`:''}
+     <div class="row" style="margin-top:10px"><label class="btn ghost sm" style="display:inline-flex;align-items:center">${S.satispayQR?t('changeQR'):t('uploadQR')}<input type="file" accept="image/*" id="qrUp" hidden></label>${S.satispayQR?`<button class="btn ghost sm" id="qrDel">${t('removeQR')}</button>`:''}</div>`;
+  }else{
+    pay=`<div class="lbl">${t('routeTerm')}</div><div class="row">${t('terms').map((n,i)=>`<button class="btn sm ${UI.terminal===i?'forest':'ghost'}" data-term="${i}">${n}</button>`).join('')}</div>
+     <div class="pos-term" style="margin-top:10px"><div style="font-size:.8rem;opacity:.7">${termName(UI.terminal)}</div><div class="scr">${multi?G.count+' × '+eur(G.shares[0]):eur(due)}</div>${multi?`<div style="font-weight:700">= ${eur(due)}</div>`:''}<div style="font-size:.8rem">${x.payPref&&(x.payPref.method==='card'||x.payPref.method==='mixed')?t('posReady'):t('posWait')}</div></div>
+     ${multi&&G.count>1?`<div class="lbl">${t('cardEach')}</div>${sharesHTML(G.shares)}`:''}
+     <p class="muted" style="font-size:.8rem">${t('posHelp')}</p>`;
+  }
+  const allocHTML=multi?`<div class="alloc"><h3>${t('allocTitle',{n:split})}</h3><div class="muted" style="font-size:.82rem;margin-bottom:4px">${t('perHead',{v:eur(plan.perHead)})}</div>
+    ${METHODS.map(m=>`<div class="alloc-row"><b>${PAY_ICON[m]} ${payName(m)}</b><div class="qty"><button data-am="${m}">−</button><span>${UI.alloc[m]|0}</span><button data-ap="${m}">+</button></div><span class="am">${eur(plan.groups[m].amount)}</span></div>`).join('')}
+    <div class="alloc-st ${plan.unassigned?'bad':'ok'}">${plan.unassigned?t('unassigned',{n:plan.unassigned}):t('allAssigned')}</div>
+    <div class="muted" style="font-size:.75rem;margin-top:4px">${t('tapHint')}</div></div>`:'';
+  el.innerHTML=`<div class="card">
+    <div class="row"><h2 style="margin:0">${t('billT',{t:x.id})}</h2><span class="muted">👤 ${esc(x.waiter)} · 🪑 ${x.seats}</span><span class="spacer"></span><button class="btn ghost sm" id="preconto">${t('preBill')}</button><button class="btn ghost sm" id="toOrder">${t('orderBtn')}</button></div>
+    ${unsent.length?`<div class="alert">${t('unsentWarn',{n:unsent.reduce((a,i)=>a+i.qty,0)})}</div>`:''}
+    <div class="bill-lines" style="margin:10px 0">${x.items.map(it=>`<div class="bl"><span>${it.qty}× ${esc(MENU_BY_CODE[it.code].name)}${modsText(it)?`<small>${modsText(it)}</small>`:''}</span><b>${eur(lineTotal(it))}</b></div>`).join('')||`<div class="empty">${t('emptyBill')}</div>`}</div>
+    <div class="bigtotal">${eur(total)}${multi?`<div style="font-size:1rem;font-weight:700;opacity:.85">${t('persons',{n:split,v:eur(plan.perHead)})}</div>`:''}</div>
+    <div class="row" style="margin-top:10px"><span class="muted">${t('split')}</span><div class="qty"><button id="spM" style="width:40px;height:40px">−</button><span style="font-size:1.1rem">${split}</span><button id="spP" style="width:40px;height:40px">+</button></div></div>
+    ${allocHTML}
+    <div class="paytabs">${METHODS.map(k=>`<button data-pm="${k}" class="${UI.payMethod===k?'active':''}"><span class="pi">${PAY_ICON[k]}</span>${payName(k)}${multi?`<span class="pc">${t('ppl',{n:plan.groups[k].count})} · ${eur(plan.groups[k].amount)}</span>`:''}</button>`).join('')}</div>
+    ${pay}
+    <div class="row" style="margin-top:14px">
+      <button class="btn warn" id="prep">${t('preparePay')}</button><span class="spacer"></span>
+      <button class="btn go" id="payOk" ${x.items.length?'':'disabled'}>${t('payClose')}</button></div>
+  </div>`;
+  document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{UI.payMethod=b.dataset.pm;renderCassaDetail();});
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{UI.received=(+b.dataset.q).toFixed(2).replace('.',',');renderCassaDetail();});
+  document.querySelectorAll('[data-term]').forEach(b=>b.onclick=()=>{UI.terminal=+b.dataset.term;renderCassaDetail();});
+  document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{
+    const m=b.dataset.ap;const sum=METHODS.reduce((a,k)=>a+(UI.alloc[k]|0),0);
+    if(sum>=split){const from=['cash','satispay','card'].filter(k=>k!==m).sort((a,c)=>(UI.alloc[c]|0)-(UI.alloc[a]|0))[0];if(!(UI.alloc[from]|0))return;UI.alloc[from]--;}
+    UI.alloc[m]=(UI.alloc[m]|0)+1;UI.payMethod=m;renderCassaDetail();});
+  document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{const m=b.dataset.am;if((UI.alloc[m]|0)>0){UI.alloc[m]--;renderCassaDetail();}});
+  const recv=$('#recv');if(recv){recv.oninput=()=>{UI.received=recv.value;const rec=parseFloat(String(recv.value).replace(',','.'))||0;const box=$('#chgBox');box.className='change-box'+(rec&&Math.round((rec-due)*100)<0?' neg':'');box.innerHTML=changeBoxInner(rec,due);};}
+  const qrc=$('#qrc');if(qrc)drawDemoQR(qrc,x.id+total);
+  const qrUp=$('#qrUp');if(qrUp)qrUp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,512/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);S.satispayQR=c.toDataURL('image/png');saveQR();renderCassaDetail();toast(t('qrSaved'),'ok');};img.onerror=()=>{S.satispayQR=r.result;saveQR();renderCassaDetail();toast(t('qrSaved'),'ok');};img.src=r.result;};r.readAsDataURL(f);};
+  const qrDel=$('#qrDel');if(qrDel)qrDel.onclick=()=>{S.satispayQR=null;saveQR();renderCassaDetail();};
+  $('#spM').onclick=()=>{if(UI.split<=1)return;UI.split--;
+    if(UI.split===1){UI.alloc={cash:0,card:0,satispay:0,[UI.payMethod]:1};}
+    else{const sum=METHODS.reduce((a,k)=>a+(UI.alloc[k]|0),0);if(sum>UI.split){const m=(UI.alloc[UI.payMethod]|0)>0?UI.payMethod:METHODS.slice().sort((a,c)=>(UI.alloc[c]|0)-(UI.alloc[a]|0))[0];UI.alloc[m]--;}}
+    renderCassaDetail();};
+  $('#spP').onclick=()=>{if(UI.split>=x.seats*2)return;
+    if(UI.split===1)UI.alloc={cash:0,card:0,satispay:0,[UI.payMethod]:1};
+    UI.split++;UI.alloc[UI.payMethod]=(UI.alloc[UI.payMethod]|0)+1;renderCassaDetail();};
+  $('#toOrder').onclick=()=>{UI.tableId=x.id;go('order');};
+  $('#preconto').onclick=()=>preconto(x);
+  const usedMethods=()=>METHODS.filter(m=>plan.groups[m].count);
+  const methodOf=()=>{const u=usedMethods();return u.length>1?'mixed':(u[0]||UI.payMethod);};
+  $('#prep').onclick=()=>{
+    if(multi&&plan.unassigned){toast(t('allocErr'),'err');return;}
+    const method=methodOf();
+    x.payPref={method,received:UI.received,terminal:UI.terminal,split,alloc:multi?Object.assign({},UI.alloc):{[method]:1},at:Date.now()};save();renderCassa();
+    toast(t('payPrepared',{t:x.id,m:payName(method)}),'ok');};
+  $('#payOk').onclick=()=>{
+    if(multi&&plan.unassigned){toast(t('allocErr'),'err');return;}
+    const cashDue=multi?plan.groups.cash.amount:(UI.payMethod==='cash'?total:0);
+    const rec=parseFloat(String(UI.received).replace(',','.'))||0;
+    if(cashDue>0&&rec&&rec<cashDue){toast(t('insufficient'),'err');return;}
+    const method=methodOf();
+    const parts={},counts={};METHODS.forEach(m=>{parts[m]=plan.groups[m].amount;counts[m]=plan.groups[m].count;});
+    const doClose=()=>closeTable(x,method,parts,counts);
+    const lines=usedMethods().map(m=>`<div class="bl"><span>${PAY_ICON[m]} ${payName(m)} · ${t('ppl',{n:counts[m]})}${m==='card'?` <small>${esc(termName(UI.terminal))}</small>`:''}</span><b>${eur(parts[m])}</b></div>`).join('');
+    const msg=multi?t('confirmMixedMsg',{v:eur(total),n:split,t:x.id})+`<div class="bill-lines" style="margin-top:10px">${lines}</div>`
+                   :t('confirmPayMsg',{v:eur(total),m:payName(UI.payMethod),x:UI.payMethod==='card'?' ('+termName(UI.terminal)+')':'',t:x.id});
+    if(unsent.length)confirmBox(t('unsentTitle'),t('unsentMsg',{v:eur(total)})+(multi?`<div class="bill-lines" style="margin-top:10px">${lines}</div>`:''),t('collect'),doClose,'go');
+    else confirmBox(t('confirmPay'),msg,t('confirm'),doClose,'go');
+  };
+}
+function drawDemoQR(c,seed){
+  const ctx=c.getContext('2d');const n=29;let h=0;for(const ch of String(seed))h=(h*31+ch.charCodeAt(0))>>>0;
+  const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>17;h^=h<<5;h>>>=0;return h/4294967296;};
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,n,n);ctx.fillStyle='#111';
+  const finder=(x,y)=>{ctx.fillRect(x,y,7,7);ctx.fillStyle='#fff';ctx.fillRect(x+1,y+1,5,5);ctx.fillStyle='#111';ctx.fillRect(x+2,y+2,3,3);};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const inF=(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);if(!inF&&rnd()>.52)ctx.fillRect(x,y,1,1);}
+  finder(0,0);finder(n-7,0);finder(0,n-7);
+}
+function preconto(x){
+  const html=`<div class="ticket"><span class="route r-pizzeria">${t('precontoT')}</span><div class="tt">${t('table').toUpperCase()} ${x.id}</div>
+   <div class="tl"><span>${t('waiter')}: ${esc(x.waiter)}</span><span>${fmtTime(Date.now())}</span></div><div style="border-bottom:2px dashed #111;margin:6px 0"></div>
+   ${x.items.map(i=>`<div class="tl"><span>${i.qty}× ${esc(MENU_BY_CODE[i.code].name)}</span><span>${eur(lineTotal(i))}</span></div>${(i.gf||i.cheese)?`<div class="tm">${i.gf?'+ '+t('gf')+' ':''}${i.cheese?'+ '+t('cheese'):''}</div>`:''}`).join('')}
+   <div style="border-top:2px dashed #111;margin-top:8px;padding-top:6px" class="tl"><b>${t('total').toUpperCase()}</b><b>${eur(tableTotal(x))}</b></div>
+   <div class="tf">${t('nonFiscal')}</div></div>`;
+  openModal(mhead(t('preBill'))+`<div class="tickets">${html}</div><div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn primary" id="prt">${t('print')}</button></div>`);
+  $('#prt').onclick=()=>{$('#printArea').innerHTML=html;window.print();};
+}
+function closeTable(x,method,parts,counts){
+  const byCat={};x.items.forEach(it=>{const c=MENU_BY_CODE[it.code].cat;byCat[c]=(byCat[c]||0)+lineTotal(it);});
+  S.sales.push({id:uid(),table:x.id,waiter:x.waiter,closedBy:S.waiter||x.waiter,total:Math.round(tableTotal(x)*100)/100,method,parts,counts,terminalIdx:(parts.card>0)?UI.terminal:null,
+    split:UI.split,time:Date.now(),openedAt:x.openedAt,byCat,items:x.items.map(i=>({code:i.code,qty:i.qty,gf:i.gf,cheese:i.cheese,amount:lineTotal(i)}))});
+  const idx=S.tables.indexOf(x);S.tables[idx]=freshTable(idx);save();
+  UI.cassaId=null;if(UI.tableId===x.id)UI.tableId=null;
+  toast(t('paidClosed',{t:x.id}),'ok');renderCassa();$('#cassaCnt').textContent=S.tables.filter(y=>y.status==='occupied').length;
+}
+/* per-method amounts & counts of a sale (older sales have a single method) */
+const saleParts=s=>s.parts||{cash:0,card:0,satispay:0,[s.method]:s.total};
+const saleCounts=s=>s.counts||{cash:0,card:0,satispay:0,[s.method]:1};
+function saleMethodHTML(s){
+  if(s.method!=='mixed')return `${PAY_ICON[s.method]} ${payName(s.method)}`;
+  const p=saleParts(s),c=saleCounts(s);
+  return `🔀 ${payName('mixed')}: `+METHODS.filter(m=>c[m]).map(m=>`${PAY_ICON[m]} ${c[m]}× = ${eur(p[m])}`).join(' · ');
+}
+const saleTerm=s=>s.terminalIdx!=null?termName(s.terminalIdx):(s.terminal||'');
+
+/* ===================== END OF DAY ===================== */
+function renderSummary(){
+  const sales=S.sales;const tot=sales.reduce((a,s)=>a+s.total,0);
+  const byM={cash:0,satispay:0,card:0},cntM={cash:0,satispay:0,card:0};sales.forEach(s=>{const p=saleParts(s),c=saleCounts(s);METHODS.forEach(m=>{byM[m]+=p[m]||0;cntM[m]+=c[m]||0;});});
+  const byC={};CATEGORIES.forEach(c=>byC[c.id]=0);sales.forEach(s=>Object.entries(s.byCat).forEach(([k,v])=>byC[k]+=v));
+  const byW={};sales.forEach(s=>byW[s.waiter]=(byW[s.waiter]||0)+s.total);
+  const qtyBy={};sales.forEach(s=>s.items.forEach(i=>qtyBy[i.code]=(qtyBy[i.code]||0)+i.qty));
+  const top=Object.entries(qtyBy).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const sur={gf:0,cheese:0};sales.forEach(s=>s.items.forEach(i=>{if(i.gf)sur.gf+=i.qty;if(i.cheese)sur.cheese+=i.qty;}));
+  const openVal=S.tables.filter(x=>x.status==='occupied').reduce((a,x)=>a+tableTotal(x),0);
+  const maxC=Math.max(1,...Object.values(byC)),maxM=Math.max(1,...Object.values(byM)),maxW=Math.max(1,...Object.values(byW));
+  const bar=(label,val,max,color,extra='')=>`<div class="bar-row"><div class="bh"><span>${label}</span><span>${eur(val)}${extra}</span></div><div class="bar-track"><div class="bar-fill" style="width:${(val/max*100).toFixed(1)}%;background:${color}"></div></div></div>`;
+  $('#main').innerHTML=`
+  <div class="row" style="margin-bottom:12px"><h2 style="margin:0">${t('summaryTitle')}</h2><span class="muted">${t('since',{d:new Date(S.dayOpened).toLocaleString(L(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})})}</span><span class="spacer"></span>
+    <button class="btn ghost sm" id="csv">${t('exportCsv')}</button><button class="btn ghost sm" id="zrep">${t('zrep')}</button><button class="btn primary sm" id="reset">${t('closeDay')}</button></div>
+  <div class="kpis">
+    <div class="kpi k1"><div class="kl">${t('k.total')}</div><div class="kv">${eur(tot)}</div></div>
+    <div class="kpi k2"><div class="kl">${t('k.closed')}</div><div class="kv">${sales.length}</div></div>
+    <div class="kpi k3"><div class="kl">${t('k.avg')}</div><div class="kv">${eur(sales.length?tot/sales.length:0)}</div></div>
+    <div class="kpi k4"><div class="kl">${t('k.open')}</div><div class="kv">${eur(openVal)}</div></div>
+  </div>
+  <div class="sgrid">
+    <div class="card"><h3>${t('byMethod')}</h3>
+      ${bar('💶 '+payName('cash'),byM.cash,maxM,'var(--green)',` · ${cntM.cash}`)}${bar('📱 '+payName('satispay'),byM.satispay,maxM,'#E9433B',` · ${cntM.satispay}`)}${bar('💳 '+payName('card'),byM.card,maxM,'var(--forest)',` · ${cntM.card}`)}
+      <p class="muted" style="font-size:.82rem">${t('cashDrawer',{v:eur(byM.cash)})}</p></div>
+    <div class="card"><h3>${t('byCat')}</h3>${CATEGORIES.map(c=>bar(`${c.icon} ${catName(c.id)}`,byC[c.id],maxC,'var(--red)')).join('')}
+      <p class="muted" style="font-size:.82rem">${t('surcharges')}: 🌾 ${t('gf')} ×${sur.gf} (${eur(sur.gf*SURCHARGE.gf)}) · 🧀 ${t('cheese')} ×${sur.cheese} (${eur(sur.cheese*SURCHARGE.cheese)})</p></div>
+    <div class="card"><h3>${t('byWaiter')}</h3>${Object.entries(byW).sort((a,b)=>b[1]-a[1]).map(([w,v])=>bar('👤 '+esc(w),v,maxW,'var(--choc)')).join('')||`<div class="empty">${t('noData')}</div>`}</div>
+    <div class="card"><h3>${t('topSellers')}</h3>${top.length?`<table class="tx"><tbody>${top.map(([c,q])=>`<tr><td>#${c}</td><td>${esc(MENU_BY_CODE[c].name)}</td><td class="r"><b>${q}</b></td></tr>`).join('')}</tbody></table>`:`<div class="empty">${t('noData')}</div>`}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>${t('transactions')}</h3><div class="tx-wrap"><table class="tx"><thead><tr><th>${t('thTime')}</th><th>${t('table')}</th><th>${t('waiter')}</th><th>${t('thMethod')}</th><th class="r">${t('total')}</th></tr></thead><tbody>
+   ${sales.slice().reverse().map(s=>`<tr><td>${fmtTime(s.time)}</td><td>${s.table}</td><td>${esc(s.waiter)}</td><td>${saleMethodHTML(s)}${saleTerm(s)?' <span class="muted">('+esc(saleTerm(s))+')</span>':''}${s.split>1?' <span class="muted">÷'+s.split+'</span>':''}</td><td class="r"><b>${eur(s.total)}</b></td></tr>`).join('')||`<tr><td colspan="5" class="empty">${t('noTx')}</td></tr>`}
+  </tbody></table></div></div>`;
+  $('#csv').onclick=exportCSV;
+  $('#zrep').onclick=()=>{
+    const html=`<div class="ticket"><span class="route r-kitchen">${t('zRoute')}</span><div class="tt">${t('zTitle')}</div><div class="tl"><span>${new Date().toLocaleDateString(L())}</span><span>${fmtTime(Date.now())}</span></div>
+     <div style="border-bottom:2px dashed #111;margin:6px 0"></div>
+     <div class="tl"><b>${t('total').toUpperCase()}</b><b>${eur(tot)}</b></div><div class="tl"><span>${t('tabs')}</span><span>${sales.length}</span></div>
+     <div style="border-bottom:1px dotted #999;margin:6px 0"></div>${Object.keys(PAY_ICON).map(k=>`<div class="tl"><span>${payName(k)} (${cntM[k]})</span><span>${eur(byM[k])}</span></div>`).join('')}
+     <div style="border-bottom:1px dotted #999;margin:6px 0"></div>${CATEGORIES.map(c=>`<div class="tl"><span>${catName(c.id)}</span><span>${eur(byC[c.id])}</span></div>`).join('')}
+     <div class="tf">${t('nonFiscalShort')}</div></div>`;
+    openModal(mhead(t('zrep'))+`<div class="tickets">${html}</div><div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn primary" id="prt">${t('print')}</button></div>`);
+    $('#prt').onclick=()=>{$('#printArea').innerHTML=html;window.print();};
+  };
+  $('#reset').onclick=()=>{
+    const open=S.tables.filter(x=>x.status==='occupied').length;
+    confirmBox(t('closeDay'),t('resetMsg',{n:sales.length,v:eur(tot)})+(open?t('resetOpenWarn',{n:open}):'')+t('resetCsv'),t('resetOk'),()=>{S.sales=[];S.ticketNo=1;S.dayOpened=Date.now();save();renderSummary();toast(t('newDay'),'ok');});
+  };
+}
+function exportCSV(){
+  const rows=[[t('thTime'),t('table'),t('waiter'),t('thMethod'),t('terminal'),t('splitCol'),t('total'),...METHODS.map(m=>payName(m)),...CATEGORIES.map(c=>catName(c.id))]];
+  S.sales.forEach(s=>rows.push([new Date(s.time).toLocaleString(L()),s.table,s.waiter,payName(s.method),saleTerm(s),s.split,s.total.toFixed(2),...METHODS.map(m=>(saleParts(s)[m]||0).toFixed(2)),...CATEGORIES.map(c=>(s.byCat[c.id]||0).toFixed(2))]));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`${t('csvFile')}_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);a.click();a.remove();toast(t('csvDone'),'ok');
+}
+
+/* ===================== KEYBOARD ===================== */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#modal').classList.contains('open')){closeModal();return;}
+  if(UI.view==='order'&&/^[0-9]$/.test(e.key)&&!$('#modal').classList.contains('open')){
+    const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+    const p=$('#plu');if(p){p.focus();}
+  }
+});
+
+/* ===================== INIT ===================== */
+applyTheme();applyLang();render();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(!S.theme)applyTheme();});
+</script>
+</body>
+</html>
